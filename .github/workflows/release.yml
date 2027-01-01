@@ -1,0 +1,128 @@
+name: Build and Release APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v2.10.49)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK NDK & CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.1.10909125" "cmake;3.22.1"
+
+      - name: Verify web/index.html
+        run: python3 tests/check_html.py
+
+      - name: Configure release keystore (if secrets provided)
+        id: sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/beacon-dmr.jks
+            printf 'storeFile=beacon-dmr.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/keystore.properties
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK
+        run: bash tools/build_apk.sh "${{ steps.sign.outputs.variant }}"
+
+      - name: Prepare versioned APK and release notes
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          IS_SIGNED: ${{ steps.sign.outputs.signed }}
+        run: |
+          VER="$(grep -oE 'versionName "[^"]+"' android/app/build.gradle | head -1 | sed 's/.*"\(.*\)"/\1/')"
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$TAG" != v* ]]; then
+            TAG="${INPUT_TAG:-v$VER}"
+          fi
+          VARIANT="${{ steps.sign.outputs.variant }}"
+          SRC="dist/beacon-dmr-${VARIANT}.apk"
+          DST="dist/beacon-dmr-${VER}-${VARIANT}.apk"
+          cp "$SRC" "$DST"
+          python3 tools/verify_apk.py "$DST"
+
+          NOTES="dist/release_notes.md"
+          python3 - "$VER" "$IS_SIGNED" "$NOTES" <<'PY'
+          import re, sys, json
+          ver, signed, out = sys.argv[1], sys.argv[2] == 'true', sys.argv[3]
+          html = open('web/index.html', encoding='utf-8').read()
+          m = re.search(r"'" + re.escape(ver) + r"'\s*:\s*(\[[^\]]*\])", html)
+          items = []
+          if m:
+              items = re.findall(r"'([^']+)'", m.group(1))
+          lines = []
+          if signed:
+              lines.append(f'# {ver}\n')
+          else:
+              lines.append(f'# {ver} (Pre-release)\n')
+              lines.append('> ⚠️ **安装说明**：本包为 GitHub Actions 自动构建的 **debug 测试包**（仓库尚未配置正式签名 Secrets），签名与此前正式版不一致。若手机上已安装旧版正式包，请先在「设置 → 数据与备份」导出配置，**卸载旧版后再安装**。\n')
+          if items:
+              for it in items:
+                  lines.append(f'- {it}')
+          else:
+              lines.append('- 常规更新与优化')
+          open(out, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+          PY
+
+          if [ "$IS_SIGNED" = "true" ]; then
+            echo "title=$VER" >> "$GITHUB_OUTPUT"
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "title=$VER (Pre-release)" >> "$GITHUB_OUTPUT"
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "apk=$DST" >> "$GITHUB_OUTPUT"
+          echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          APK="${{ steps.meta.outputs.apk }}"
+          TITLE="${{ steps.meta.outputs.title }}"
+          NOTES="${{ steps.meta.outputs.notes }}"
+          PRE_FLAG=""
+          if [ "${{ steps.meta.outputs.prerelease }}" = "true" ]; then
+            PRE_FLAG="--prerelease"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file "$NOTES" $PRE_FLAG
+          else
+            gh release create "$TAG" "$APK" --title "$TITLE" --notes-file "$NOTES" $PRE_FLAG
+          fi
