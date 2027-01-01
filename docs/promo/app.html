@@ -963,7 +963,7 @@ html[data-theme="dark"] .qbadge span.priv{background:#2b1416;border-color:#4a202
   .status{max-width:33vw}
 }
 
-/* ===================== 设置页 ===================== */
+/* ===================== 设置页（二级菜单式） ===================== */
 .setwrap{max-width:780px;margin:0 auto;padding:14px 16px 48px;display:flex;flex-direction:column;gap:12px}
 .setcard{background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);overflow:hidden}
 .setcard h3{margin:0;padding:11px 14px;font-size:12.5px;font-weight:700;letter-spacing:.3px;
@@ -985,30 +985,121 @@ html[data-theme="dark"] .setcard h3{background:transparent}
 #tapStart:active{transform:translateX(-50%) scale(.97)}
 @keyframes tapPulse{0%,100%{opacity:.9}50%{opacity:1}}
 
-/* ---------- 设置页折叠 ----------
-   设置页有十几个区块，全展开要滑好几屏，找一项得从头翻到尾。
-   改成「只留标题、点开才展开」：一屏就能扫完全部条目。
-   ⚠ 实现上**不搬 DOM**，只用 :not(h3) 隐藏兄弟节点 ——
-   卡片里有绝对定位的面板（主站选择列表），挪一层就会被 overflow 裁掉。 */
-.setwrap .foldable > h3{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
-.setwrap .foldable > h3 .foldico{margin-left:auto;flex:none;font-size:12px;color:var(--muted);
-  transition:transform .18s}
-.setwrap .foldable.open > h3 .foldico{transform:rotate(90deg)}
-/* 收起时标题下沿不该还有分隔线（下面已经没有内容了） */
-.setwrap .foldable:not(.open) > h3{border-bottom:none}
-.setwrap .foldable:not(.open) > *:not(h3){display:none}
-/* 深色下标题和卡片同色会糊成一片，折叠条目给一点底色区分层级 */
-html[data-theme="dark"] .setwrap .foldable > h3{background:var(--panel2)}
-/* 展开后内容贴着卡片边缘会显得挤，给折叠体补一点上下留白 */
+/* ---------- 二级菜单首页 ---------- */
+#setHome{display:flex;flex-direction:column;gap:12px}
+#viewSettings.in-sub #setHome{display:none}
+@media(max-width:460px){
+  .setnav{padding:10px 11px;gap:9px}
+  .ssum{max-width:36%;font-size:11px}
+}
+.setsearch{position:relative;display:flex;align-items:center;background:var(--panel);
+  border:1px solid var(--border);border-radius:11px;padding:0 10px 0 12px;box-shadow:var(--shadow)}
+.setsearch:focus-within{border-color:var(--accent)}
+.setsearch .ss-ico{font-size:13px;color:var(--dim);flex:none;margin-right:7px}
+.setsearch input{flex:1;min-width:0;border:none;background:transparent;padding:9px 0;
+  font-size:13px;color:var(--text);outline:none}
+.setsearch input::placeholder{color:var(--dim)}
+.setsearch .ss-clr{display:none;flex:none;width:22px;height:22px;border-radius:50%;
+  background:var(--panel2);color:var(--muted);font-size:13px;line-height:1;
+  align-items:center;justify-content:center}
+.setsearch.has .ss-clr{display:inline-flex}
+.setgroup{display:flex;flex-direction:column;gap:5px}
+.setgroup.hidden{display:none}
+.setgtitle{font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--dim);
+  padding:4px 6px 0;text-transform:uppercase}
+.setmenu{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  box-shadow:var(--shadow);overflow:hidden}
+.setnav{width:100%;display:flex;align-items:center;gap:11px;padding:11px 13px;text-align:left;
+  border-bottom:1px solid var(--border2);transition:background .13s;
+  -webkit-tap-highlight-color:transparent}
+.setnav:last-child{border-bottom:none}
+.setnav:hover{background:var(--panel2)}
+.setnav:active{background:color-mix(in srgb,var(--accent) 8%,var(--panel2))}
+.setnav.hidden{display:none}
+.sico{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:16px;flex:none;background:var(--panel2);border:1px solid var(--border2)}
+.sico.c-gen{background:#eef4ff;border-color:#d6e4ff}
+.sico.c-aud{background:#ecfdf3;border-color:#ccebd9}
+.sico.c-net{background:#eff6ff;border-color:#cfe2ff}
+.sico.c-cld{background:#f0f9ff;border-color:#cde9fe}
+.sico.c-ham{background:#fef3f2;border-color:#fcd9d6}
+.sico.c-flt{background:#fefce8;border-color:#f6ebc0}
+.sico.c-sys{background:#f4f4f6;border-color:#e2e5ea}
+html[data-theme="dark"] .sico.c-gen{background:#182438;border-color:#263956}
+html[data-theme="dark"] .sico.c-aud{background:#142820;border-color:#214234}
+html[data-theme="dark"] .sico.c-net{background:#15253a;border-color:#233d5e}
+html[data-theme="dark"] .sico.c-cld{background:#132634;border-color:#203f56}
+html[data-theme="dark"] .sico.c-ham{background:#2c1a1c;border-color:#49282c}
+html[data-theme="dark"] .sico.c-flt{background:#292212;border-color:#44381d}
+html[data-theme="dark"] .sico.c-sys{background:#1e232b;border-color:#2e3541}
+.snav-txt{flex:1;min-width:0}
+.snav-txt b{display:block;font-size:13px;font-weight:600;color:var(--text);line-height:1.35}
+.snav-txt .sdesc{display:block;font-size:11px;color:var(--dim);margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ssum{flex:none;max-width:40%;font-size:11.5px;color:var(--muted);text-align:right;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono)}
+.ssum.ok{color:var(--ok);font-weight:600}
+.ssum.warn{color:var(--warn);font-weight:600}
+.ssum.bad{color:var(--bad);font-weight:600}
+.sarr{flex:none;font-size:17px;line-height:1;color:var(--dim);margin-left:2px;font-weight:500}
+.setempty{display:none;text-align:center;padding:28px 16px;font-size:12.5px;color:var(--dim);
+  background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.setempty.on{display:block}
+
+/* ---------- 二级子页面 ---------- */
+.setsub{display:none;flex-direction:column;gap:12px}
+.setsub.on{display:flex;animation:setSubIn .14s ease-out}
+@keyframes setSubIn{from{opacity:.4;transform:translateX(8px)}to{opacity:1;transform:none}}
+.setsubbar{display:flex;align-items:center;gap:10px;padding:2px 2px 4px}
+.setback{display:inline-flex;align-items:center;gap:4px;padding:6px 11px 6px 8px;border-radius:8px;
+  background:var(--panel);border:1px solid var(--border);color:var(--accent);font-size:12.5px;
+  font-weight:600;box-shadow:var(--shadow);transition:.14s;flex:none}
+.setback:hover{border-color:var(--accent);background:var(--accent2)}
+.setsubbar h2{margin:0;font-size:15px;font-weight:700;color:var(--text);letter-spacing:.2px}
+.setsubbar .sublink{margin-left:auto;font-size:11.5px;color:var(--accent);font-weight:600;
+  padding:4px 8px;border-radius:6px}
+.setsubbar .sublink:hover{background:var(--accent2)}
+
+/* ---------- 折叠说明（<details class="sethelp">） ----------
+   长篇排障说明收进可点开的折叠条，平时只占一行，点开看完整说明。 */
+.sethelp{border-top:1px solid var(--border2);background:var(--panel2)}
+.sethelp summary{cursor:pointer;list-style:none;padding:9px 14px;font-size:11.5px;font-weight:600;
+  color:var(--muted);display:flex;align-items:center;gap:6px;user-select:none;
+  -webkit-tap-highlight-color:transparent}
+.sethelp summary::-webkit-details-marker{display:none}
+.sethelp summary::after{content:"▸";margin-left:auto;font-size:11px;color:var(--dim);transition:transform .16s}
+.sethelp[open] summary::after{transform:rotate(90deg)}
+.sethelp .sethelp-body{padding:0 14px 12px;font-size:11.5px;color:var(--dim);line-height:1.75}
+.sethelp .sethelp-body b{color:var(--muted)}
+.sethelp .sethelp-body code{font-family:var(--mono);font-size:10.5px;background:var(--panel);
+  border:1px solid var(--border2);border-radius:4px;padding:0 4px}
+.sethelp .sethelp-body ul{margin:4px 0 0 18px;padding:0}
+.sethelp .sethelp-body li{margin:4px 0}
+.txcard .sethelp{margin:10px -14px -12px;border-radius:0 0 12px 12px}
+
+/* ---------- 卡片折叠兼容类 ----------
+   子页里的卡片进入子页即展开，但仍保留 .foldable / .open 类给程序联动与自动化测试。 */
+.setwrap .foldable > h3 .foldico{display:none}
 .setwrap .foldable.open > *:not(h3):first-of-type{margin-top:0}
 .setrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--border2)}
 .setrow:last-child{border-bottom:none}
 .setlbl{flex:1;min-width:0}
-.setlbl b{display:block;font-size:12.5px;font-weight:600}
-.setlbl span{display:block;font-size:11px;color:var(--dim);line-height:1.5;margin-top:1px}
+.setlbl > b{display:block;font-size:12.5px;font-weight:600}
+.setlbl > span{display:block;font-size:11px;color:var(--dim);line-height:1.5;margin-top:1px}
+.setlbl > span b{display:inline;font-size:inherit;font-weight:600;color:var(--muted)}
 .setctl{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
 .setctl input[type=range]{width:160px}
 .setctl .mono{font-size:11px;color:var(--dim);width:38px;text-align:right;flex:none}
+.setctl .mono.wide{width:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  #setHome{gap:9px}
+  .setnav{padding:9px 11px;gap:10px}
+  .setrow{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
+  .setrow.tog,.setrow.act{flex-direction:row;align-items:center;gap:10px}
+  .setrow .setctl{margin-left:0;width:100%}
+  .setrow.tog .setctl,.setrow.act .setctl{margin-left:auto;width:auto}
+  .setrow .aurainp{max-width:none;width:100%}
+}
 /* 「音频自检」这类读数是一长串，塞不进右侧那 38px 的数值位 ——
    直接放进去会被压成一列竖排的字（截图里就是这个样子）。
    这种行改成上下两段：说明在上面，读数独占一整行、按自然断行折。 */
@@ -1495,78 +1586,6 @@ body.dragging .dghint{display:block}
 <div id="viewSettings" style="display:none">
   <div class="setwrap">
 
-    <div class="setcard">
-      <h3>🎨 外观</h3>
-      <div class="setrow">
-        <div class="setlbl"><b>主题</b><span>跟随系统，或固定用浅色 / 深色</span></div>
-        <div class="seg" id="segTheme">
-          <button data-val="auto">跟随系统</button>
-          <button data-val="light">浅色</button>
-          <button data-val="dark">深色</button>
-        </div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>简洁模式</b><span>只留「守听 + 按住说话」。藏起看板与实时活动栏，
-          操作区默认收起，滚回顶部也不再自动展开 —— 手机上一屏能多看好几行</span></div>
-        <label class="sw"><input type="checkbox" id="setSimple"><i></i></label>
-      </div>
-    </div>
-
-    <div class="setcard">
-      <h3>🔊 收听与音频</h3>
-      <div class="setrow">
-        <div class="setlbl"><b>音量</b><span>与顶栏那根音量条是同一个值，改哪边都一样</span></div>
-        <div class="setctl">
-          <input type="range" id="setVol" min="0" max="150" value="80" aria-label="音量">
-          <span class="mono" id="setVolVal">80%</span>
-        </div>
-      </div>
-      <div class="setrow">
-        <div class="setlbl"><b>音量增强</b><span>1× 不改变信号，是默认值；往上会把本来就接近满刻度的语音推过软限幅，声音变「炸」</span></div>
-        <div class="seg" id="segGain">
-          <button data-val="1">1×</button>
-          <button data-val="2">2×</button>
-          <button data-val="3">3×</button>
-        </div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>窄带增强（2.6 kHz）</b><span>把语音的清晰度提一点。DMR 只有 8 kHz 带宽，辅音本来偏闷；
-          但如果手机喇叭听着「噼啪」「发刺」，先关掉它对比一下 —— 这一档会在
-          2.6 kHz 抬高 2.5 dB，小喇叭最容易被这一点推破音。</span></div>
-        <label class="sw"><input type="checkbox" id="setPresence"><i></i></label>
-      </div>
-      <div class="setrow col">
-        <div class="setlbl"><b>音频自检</b><span>收不到声音时先看这一行。<b>环=on</b> 才是正常路径；
-          <b>ctx</b> 不是 running 说明音频被系统挂起了（来电、别的应用抢音频焦点）；
-          <b>闸=让位</b> 表示这一句交给了原生接收，HOSE 自己不出声。
-          报问题的时候把这一行发过来，比描述准得多。</span></div>
-        <div class="setctl"><span class="mono" id="audioDiag">—</span></div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>收听时保持屏幕常亮</b><span>收音期间不熄屏；关掉可省电</span></div>
-        <label class="sw"><input type="checkbox" id="setAwake"><i></i></label>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>自动录音</b><span>每通通话自动存成 WAV，在「录音」标签页里管理</span></div>
-        <label class="sw"><input type="checkbox" id="setRecOn"><i></i></label>
-      </div>
-    </div>
-
-    <div class="setcard">
-      <h3>📻 扫描</h3>
-      <div class="setrow">
-        <div class="setlbl"><b>自动跟进数量</b><span>「自动跟进」同时锁定的最活跃话组个数，越多越容易漏听</span></div>
-        <div class="setctl">
-          <input type="range" id="setAutoN" min="1" max="20" value="8" aria-label="自动跟进数量">
-          <span class="mono" id="setAutoNVal">8</span>
-        </div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>启动时恢复扫描</b><span>下次打开页面自动接着上次的扫描状态继续</span></div>
-        <label class="sw"><input type="checkbox" id="setScanResume"><i></i></label>
-      </div>
-    </div>
-
     <!-- 通联状态横幅：只在出问题时出现（warn / block / alias / nodv / web）。
          「一切正常」这一档默认隐藏，别让它常驻占版面 —— 见 txBanner() 的 else 分支。 -->
     <div class="txbanner" id="txBanner" style="display:none">
@@ -1574,554 +1593,665 @@ body.dragging .dghint{display:block}
       <div class="tbbody">
         <b id="txBannerTitle">通联为实验性功能</b>
         <span id="txBannerText">收发都走 MMDVM / Homebrew 直连主站，与收听用的 HOSE 是两条独立链路。
-          遇到连不上先看下面的日志和「主站与身份」里的说明。</span>
+          遇到连不上请查看「诊断与日志」。</span>
       </div>
       <button class="btn sm" id="txBannerBtn" style="display:none"></button>
       <!-- 第二颗按钮：只在「换主站重试」这种双选项场景出现 -->
       <button class="btn sm" id="txBannerBtn2" style="display:none"></button>
     </div>
 
-<div class="setcard">
-      <h3>📡 通联（MMDVM）</h3>
-      <div class="setrow act">
-        <div class="setlbl"><b>声码器</b><span>把麦克风语音压成 DMR 的 AMBE 码流，也负责把收到的码流解回语音</span></div>
-        <div class="setctl">
-          <span class="setbadge" id="setVocBadge">未加载</span>
-          <button class="btn sm" id="setVocBtn">重新加载</button>
+    <!-- ==================== 一级菜单首页 ==================== -->
+    <div id="setHome">
+      <div class="setsearch" id="setSearchWrap">
+        <span class="ss-ico">🔍</span>
+        <input id="setSearch" type="search" placeholder="搜索设置项（如：主站、端口、密码、PTT、APRS、日志…）" autocomplete="off" spellcheck="false">
+        <button type="button" class="ss-clr" id="setSearchClr" aria-label="清空搜索">×</button>
+      </div>
+
+      <div class="setgroup">
+        <div class="setgtitle">常规</div>
+        <div class="setmenu">
+          <button type="button" class="setnav" data-sub="general" data-kw="外观 主题 浅色 深色 跟随系统 简洁模式 扫描 自动跟进 恢复扫描 屏幕常亮 自动录音">
+            <span class="sico c-gen">🎨</span>
+            <span class="snav-txt"><b>外观与行为</b><span class="sdesc">主题、简洁模式、扫描、常亮与自动录音</span></span>
+            <span class="ssum" id="sumGeneral">跟随系统</span>
+            <span class="sarr">›</span>
+          </button>
+          <button type="button" class="setnav" data-sub="audio" data-kw="声音 音量 增强 窄带 2.6kHz 接收音量 接收缓冲 麦克风增益 发射电平 PTT 按钮 按住说话 点击切换 拖动 重置位置">
+            <span class="sico c-aud">🔊</span>
+            <span class="snav-txt"><b>音频与 PTT</b><span class="sdesc">收听音量、通联收发增益、PTT 手势</span></span>
+            <span class="ssum" id="sumAudio">80%</span>
+            <span class="sarr">›</span>
+          </button>
         </div>
       </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>麦克风权限</b><span>按住 PTT 说话必须有这个权限</span></div>
-        <div class="setctl">
-          <span class="setbadge" id="setMicBadge">未授权</span>
-          <button class="btn sm" id="setMicBtn">申请权限</button>
+
+      <div class="setgroup">
+        <div class="setgtitle">通联网络</div>
+        <div class="setmenu">
+          <button type="button" class="setnav" data-sub="mmdvm" data-kw="MMDVM Homebrew 主站 身份 DMR ID ESSID 别名 热点安全密码 密码 呼号 时隙 TS1 TS2 呼叫类型 组呼 个呼 色码 端口 62031 55555 62035 自动登录 BrandMeister radiowo">
+            <span class="sico c-net">📡</span>
+            <span class="snav-txt"><b>MMDVM 通联</b><span class="sdesc">主站、DMR ID、密码、ESSID 与常见端口</span></span>
+            <span class="ssum" id="setTxSum">未配置</span>
+            <span class="sarr">›</span>
+          </button>
+          <button type="button" class="setnav" data-sub="aura" data-kw="AURA 云端对讲 Hub 860 账号 密码 安全码 证书 自签名 开机自动连接 会话 注册 登录 注销 释放设备 重新核验 账号自检 OpenRF">
+            <span class="sico c-cld">☁️</span>
+            <span class="snav-txt"><b>AURA 云端对讲</b><span class="sdesc">Hub 服务器、860 账号、会话与证书</span></span>
+            <span class="ssum" id="sumAura">未配置</span>
+            <span class="sarr">›</span>
+          </button>
+          <button type="button" class="setnav" data-sub="ham" data-kw="APRS 位置 定位 经纬度 网格 Maidenhead CQ 通用呼叫 呼号">
+            <span class="sico c-ham">📍</span>
+            <span class="snav-txt"><b>APRS 与 CQ 呼叫</b><span class="sdesc">位置六位网格上报、CQ 通用呼叫</span></span>
+            <span class="ssum" id="sumHam">未定位</span>
+            <span class="sarr">›</span>
+          </button>
         </div>
       </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>主站与身份</b><span id="setTxSum">还没填写通联参数</span></div>
-        <div class="setctl"><button class="btn sm" id="setTxBtn">展开填写</button></div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>启动时自动登录主站</b><span>打开 App 就按上次的参数连上，不用每次手动点「连接」。
-          参数没填全、或上次被主站连续拒绝过时不会自动连 —— 免得反复撞 MSTNAK</span></div>
-        <label class="sw"><input type="checkbox" id="setAutoConn"><i></i></label>
-      </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>发射可用性</b><span id="setTxAvail">通联为实验性功能，尚未被主站拒绝过</span></div>
-        <div class="setctl">
-          <span class="setbadge" id="setTxAvailBadge">实验性</span>
-          <button class="btn sm" id="setTxAvailBtn">前往对讲页</button>
+
+      <div class="setgroup">
+        <div class="setgtitle">过滤</div>
+        <div class="setmenu">
+          <button type="button" class="setnav" data-sub="filter" data-kw="过滤 只收当前话组 混音 屏蔽呼号 屏蔽 DMR ID 静音话组 最近听到 最近话组">
+            <span class="sico c-flt">🚫</span>
+            <span class="snav-txt"><b>接收过滤与静音</b><span class="sdesc">只收当前话组、屏蔽呼号、静音话组</span></span>
+            <span class="ssum" id="sumFilter">只收当前组</span>
+            <span class="sarr">›</span>
+          </button>
         </div>
       </div>
-      <div class="setnote">
-        <b>收发都走</b> MMDVM / Homebrew（UDP 62031），和收听用的 HOSE 是两条独立链路。
-        <b>主站地址、DMR ID、密码这些参数就在下面的「⚙️ 主站与身份」里填</b> ——
-        原来在对讲页，现在统一收到设置里；对讲页顶部只留一条快捷身份栏。<br>
-        <b>登录 ID = DMR ID（+ ESSID 别名 ID）。</b>「ESSID 别名 ID」<b>默认就是 0（不用别名）</b>，
-        登录 ID 是 7 位，和 Pi-Star / DroidStar 的 ESSID = None 完全一样 ——
-        <b>绝大多数情况就该保持 0</b>。只有当你在 SelfCare 里<b>额外登记过</b>一台带别名的热点时，
-        才把这一项选成 <code>01</code>~<code>99</code>（登录 ID 变成 9 位），
-        用来和另一台 Pi-Star / openSPOT 同时在线。<br>
-        <b>最容易踩的坑</b>：SelfCare 里只登记了裸 ID，却把这一项选了 01 —— 登录 ID 变成
-        <code>461418701</code> 这种主站<b>根本不认识</b>的号，密码那步能过，
-        但主站在<b>下发配置</b>那步查不到记录，必然回 <code>MSTNAK</code>。
-        连续被拒到上限时，发射条会显示「<b>因技术问题，DMR 发射暂不开放</b>」——
-        <b>收听与录音不受影响</b>。<br>
-        <b>国内网络另有一套规则</b>：DMR ID 用 <b>86 开头</b>（在 radiowo.com 注册审核），
-        密码是 radiowo 后台给这台热点设的热点密码，主站是
-        <code>8600.radiowo.com</code>（端口 62031）。
-        首次发射前要先在 <code>860.radiowo.com/dmrdevices</code> 登记本机，
-        否则主站会在登录阶段直接回 <code>MSTNAK</code>。
+
+      <div class="setgroup">
+        <div class="setgtitle">排障与系统</div>
+        <div class="setmenu">
+          <button type="button" class="setnav" data-sub="diag" data-kw="诊断 排障 链路状态 声码器 AMBE 麦克风权限 FEC 自检 音频自检 链路质量 丢包 接收链路自检 日志 复制报告 复制日志">
+            <span class="sico c-sys">🛠️</span>
+            <span class="snav-txt"><b>诊断与日志</b><span class="sdesc">声码器、麦克风权限、自检与运行日志</span></span>
+            <span class="ssum" id="sumDiag">未连接</span>
+            <span class="sarr">›</span>
+          </button>
+          <button type="button" class="setnav" data-sub="data" data-kw="数据 存储 缓存 话组库 通话记录 录音 电台资料 备份 导出 导入 JSON 恢复默认 清空">
+            <span class="sico c-sys">🗄</span>
+            <span class="snav-txt"><b>数据与备份</b><span class="sdesc">话组库、缓存清理、设置导入导出</span></span>
+            <span class="ssum" id="sumData">—</span>
+            <span class="sarr">›</span>
+          </button>
+          <button type="button" class="setnav" data-sub="about" data-kw="关于 版本 运行环境 本地存储 网络 开源 GPL 协议 BH6RGQ">
+            <span class="sico c-sys">ℹ️</span>
+            <span class="snav-txt"><b>关于</b><span class="sdesc">版本信息、当前网络与开源许可</span></span>
+            <span class="ssum" id="sumAbout">—</span>
+            <span class="sarr">›</span>
+          </button>
+        </div>
       </div>
+
+      <div class="setempty" id="setSearchEmpty">没有找到匹配的设置项</div>
     </div>
 
-    <div class="txcard">
-      <h3 class="foldh" id="txFold">⚙️ 主站与身份 <span class="foldico">▸</span></h3>
-      <div class="foldbody" id="txFoldBody">
-      <div class="txnet" id="txNetHint"></div>
-      <div class="txgrid">
-        <div class="fld fldhost"><label>主站地址</label>
-          <div class="hostbox">
-            <input id="txHost" value="4602.master.brandmeister.network"
-                   placeholder="4602.master.brandmeister.network" autocomplete="off" spellcheck="false">
-            <button type="button" class="hostpick" id="txHostBtn" title="选择主站" aria-label="选择主站">▾</button>
+    <!-- ==================== 二级页：外观与行为 ==================== -->
+    <div class="setsub" id="setSub-general" data-sub="general">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>🎨 外观与行为</h2>
+      </div>
+
+      <div class="setcard">
+        <h3>外观</h3>
+        <div class="setrow">
+          <div class="setlbl"><b>主题</b><span>跟随系统，或固定浅色 / 深色</span></div>
+          <div class="seg" id="segTheme">
+            <button data-val="auto">跟随系统</button>
+            <button data-val="light">浅色</button>
+            <button data-val="dark">深色</button>
           </div>
-          <!-- 主站选择面板。**故意不用 <datalist>**：Android WebView 里它不一定弹得出来，
-               而且它没法分组、没法标端口，用户根本看不出国内和国际各有哪些可选。
-               面板由 txFillHostList() 填充，固定分「国内 China DMR / 国际 BrandMeister」两组，
-               带搜索框，条目再多也翻得到。每条都标 :62031。 -->
-          <div class="pickpanel" id="txHostList" hidden>
-            <div class="picksearch">
-              <input id="txHostQ" placeholder="搜索地址 / 国家…" autocomplete="off" spellcheck="false">
-            </div>
-            <div class="pickbody" id="txHostBody"></div>
+        </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>简洁模式</b><span>只留「守听 + 按住说话」，隐藏看板与实时活动栏，操作区默认收起</span></div>
+          <label class="sw"><input type="checkbox" id="setSimple"><i></i></label>
+        </div>
+      </div>
+
+      <div class="setcard">
+        <h3>扫描与收听行为</h3>
+        <div class="setrow">
+          <div class="setlbl"><b>自动跟进数量</b><span>「自动跟进」同时锁定的最活跃话组个数，越多越容易漏听</span></div>
+          <div class="setctl">
+            <input type="range" id="setAutoN" min="1" max="20" value="8" aria-label="自动跟进数量">
+            <span class="mono" id="setAutoNVal">8</span>
           </div>
         </div>
-        <div class="fld"><label>端口</label>
-          <input id="txPort" type="number" value="62031" inputmode="numeric"></div>
-        <div class="fld"><label>DMR ID</label>
-          <input id="txId" inputmode="numeric" placeholder="4601234" autocomplete="off"></div>
-        <div class="fld"><label>ESSID 别名 ID</label>
-          <!-- 用下拉而不是输入框：这一项只有「不用别名」和 01~99 两种意思，
-               让用户手打数字既容易多打一位，也容易不知道 0 是合法的。
-               **默认必须是「不用别名」** —— Pi-Star / DroidStar 的 ESSID 默认都是
-               None，而绝大多数人在 SelfCare 里只登记了裸 DMR ID 那一台热点。
-               默认给 01 会让所有没动过这一项的人登录 ID 变成 9 位，
-               主站查不到这条热点记录，就在配置阶段直接 MSTNAK。 -->
-          <select id="txEssid"></select>
+        <div class="setrow tog">
+          <div class="setlbl"><b>启动时恢复扫描</b><span>下次打开自动接着上次的扫描状态继续</span></div>
+          <label class="sw"><input type="checkbox" id="setScanResume"><i></i></label>
         </div>
-        <div class="fld"><label>热点安全密码</label>
-          <input id="txPwd" type="password" placeholder="SelfCare 里设置" autocomplete="off"></div>
-        <div class="fld"><label>呼号</label>
-          <input id="txCall" placeholder="如 BG7KUH，须与 DMR ID 注册一致"
-                 autocomplete="off" spellcheck="false"></div>
-        <div class="fld"><label>时隙</label>
-          <select id="txSlot"><option value="2" selected>TS2</option><option value="1">TS1</option></select></div>
-        <div class="fld"><label>呼叫类型</label>
-          <select id="txPriv">
-            <option value="0" selected>组呼（话组）</option>
-            <option value="1">个呼（单个 ID）</option>
-          </select></div>
-        <div class="fld"><label>色码</label>
-          <select id="txCc"></select></div>
-      </div>
-
-      <div class="txnote">
-        <b>主站地址怎么填</b> —— 这里要的是 <b>Master（主站）</b>，不是收听用的
-        <code>hose.brandmeister.network</code>。命名规则是
-        <code>&lt;主站ID&gt;.master.brandmeister.network</code>，
-        主站 ID 取自官方主站表 <code>api.brandmeister.network/v2/master</code>。
-        <ul style="margin:6px 0 0 18px;padding:0">
-          <li><code>4602.master.brandmeister.network</code> · 中国（43.129.83.124），<b>推荐</b>（已预填）</li>
-          <li><code>4501</code> 韩国 · <code>5021</code> 马来西亚 · <code>5051</code> 澳大利亚（依次备选）</li>
-        </ul>
-        <b>点主站地址右边那个 ▾ 展开选择面板</b>：里面分「🇨🇳 国内 China DMR」和
-        「🌍 国际 BrandMeister」两组，共 40+ 台，带搜索框，每条都标了 <code>:62031</code> ——
-        页面加载时从官方主站表自动生成，不用手记。
-        <b>注意两个不存在的地址</b>：<code>4601.master.brandmeister.network</code>
-        和裸的 <code>master.brandmeister.network</code> 都<b>解析不了</b>（前者 NXDOMAIN，
-        后者没有 A 记录），中国区目前只有 <code>4602</code> 一台主站。<br>
-        端口固定 <b>62031</b>（UDP），协议是 MMDVM / Homebrew，和收听用的 HOSE 是两条独立链路。<br>
-        <b>密码</b>必须是 SelfCare 里的「<b>热点安全密码</b>」，不是登录密码，
-        并且要先把你的 DMR ID 在 SelfCare 里登记为热点。<br>
-        <b>呼号要与 DMR ID 的注册信息一致</b>（官方排障页明确要求），
-        大小写、数字 0 与字母 O、数字 1 与字母 l 都容易填错。
-        从别处复制密码时特别容易带上<b>首尾空格</b>，App 会自动去掉并在日志里提示。<br>
-        <b>「ESSID 别名 ID」怎么填 —— 这是最容易填错、也最容易卡住登录的一项。</b>
-        <b>默认选 0（不用别名）就是对的。</b>Pi-Star、DroidStar、BlueDV 这一项默认都是
-        <code>None</code>，SelfCare 里绝大多数人也只登记了<b>裸 DMR ID 那一台热点</b>。
-        这一项填 0 时登录 ID 是 7 位（<code>4614187</code>），和那些客户端完全一致。<br>
-        <b>什么时候才需要填 01~99：</b>你已经有一台 Pi-Star / openSPOT / BlueDV 在用同一个
-        DMR ID，而且想让它和本 App <b>同时在线</b>。这时给本机配一个别名
-        （<code>4614187</code> + <code>06</code> → <code>461418706</code>，9 位），
-        在主站眼里就是一台独立热点。官方原文：「Each hotspot must have a unique ID and
-        ESSIDs allow for this to work properly on the network.」<br>
-        <b>⚠ 别把这两件事搞反</b>：别名不是"随便填一个就能连"的万能药。
-        主站在<b>下发配置</b>那一步会查这个 9 位 ID 有没有登记过；
-        没登记就是「密码过了、配置被拒」，表现正是 <code>MSTNAK</code> + 停在 CONF 步。
-        <b>判断办法</b>：拿那台能连上的客户端看一眼它的 ESSID ——
-        显示 <code>None</code> 就把本 App 也设成 0；显示 <code>01</code> 就设成同一个值。<br>
-        <b>如果还是被拒</b>：App 会自己按 10 / 20 / 40 / 60 秒逐档等待重试（累计约两分钟），
-        <b>不用反复点</b>；状态行会写明<b>用的是哪个登录 ID</b>、卡在握手哪一步。
-        最终仍失败，先关掉其它用同一 ID 的设备，再按日志末尾那份清单逐条查。<br>
-        <b>话组参考</b>：<code>46001</code> 中国全国组（周六 20:00 点名）、
-        <code>46020</code> 广东组（每晚点名）、<code>46010</code> 北京、
-        <code>46021</code> 上海、<code>9</code> 本地、<code>91</code> 世界组。<br>
-        <b>想确认发射到底通没通</b>：把「呼叫类型」改成<b>私呼</b>，
-        目标填 <code>460997</code>（BrandMeister 的 <b>Parrot 回声测试</b>），
-        按住 PTT 说一句话再松开，几秒后会把你的声音原样回放给你 ——
-        听到回放就说明发射链路完全打通了。
-      </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>收听时保持屏幕常亮</b><span>收音期间不熄屏；关掉可省电</span></div>
+          <label class="sw"><input type="checkbox" id="setAwake"><i></i></label>
+        </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>自动录音</b><span>每通通话自动存成 WAV，在首页「录音」标签管理</span></div>
+          <label class="sw"><input type="checkbox" id="setRecOn"><i></i></label>
+        </div>
       </div>
     </div>
 
-<!-- 常见端口。单独一张卡片而不是塞进「主站与身份」里，是因为这一块是
-         给「连不上但不知道错在哪」的人看的：端口填错不会报错，只会一直没回应。
-         每一行点「填入」直接写进上面的端口框，不用记数字。 -->
-    <div class="setcard" id="setPortCard">
-      <h3>🔌 常见端口与注意事项</h3>
-      <div class="setrow">
-        <div class="setlbl">
-          <b>当前端口</b>
-          <span>公共主站一律 <code>62031</code>。端口填错不会报错，只会一直连不上</span>
-        </div>
-        <div class="setctl">
-          <span class="setbadge" id="setPortBadge">62031</span>
-          <button class="btn sm" id="setPortGo">去改</button>
-        </div>
+    <!-- ==================== 二级页：音频与 PTT ==================== -->
+    <div class="setsub" id="setSub-audio" data-sub="audio">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>🔊 音频与 PTT</h2>
       </div>
-      <div class="portlist" id="setPortList">
-        <div class="portrow" data-port="62031">
-          <span class="pn">62031</span>
-          <span class="pp udp">UDP</span>
-          <div class="pd"><b>MMDVM / Homebrew（主用）</b>
-            <span>BrandMeister 主站、国内 radiowo 主站、自建 HBLink 的默认端口。<b>本 App 填这个。</b></span></div>
-          <button class="btn sm" data-port="62031">填入</button>
-        </div>
-        <div class="portrow" data-port="55555">
-          <span class="pn">55555</span>
-          <span class="pp udp">UDP</span>
-          <div class="pd"><b>DMR+（DMRPlus / IPSC2）</b>
-            <span>另一套 DMR 网络的主站端口，和 BrandMeister 不通用 —— 填了只会连不上。</span></div>
-          <button class="btn sm" data-port="55555">填入</button>
-        </div>
-        <div class="portrow" data-port="62035">
-          <span class="pn">62035</span>
-          <span class="pp udp">UDP</span>
-          <div class="pd"><b>OpenBridge（HBLink 互联）</b>
-            <span>自建中继之间互联用，个人热点不涉及。</span></div>
-          <button class="btn sm" data-port="62035">填入</button>
-        </div>
-        <div class="portrow" data-port="443">
-          <span class="pn">443</span>
-          <span class="pp tcp">TCP</span>
-          <div class="pd"><b>收听与话组表</b>
-            <span>HOSE、radiowo、官方 API 全走 443（wss / https），App 里写死，<b>不用填</b>。</span></div>
-          <span class="pdtag">自动</span>
-        </div>
-      </div>
-      <div class="setnote">
-        <b>注意事项</b>
-        <ol class="portnote">
-          <li><b>62031 是 UDP，不是 TCP。</b>防火墙 / 路由器只放行 TCP，照样连不上 ——
-            自建网络排查时先看这一条。</li>
-          <li><b>端口不是猜的。</b>公共主站固定 62031，填错不会有任何明确报错，
-            症状是「握手包发出去了，一个 <code>RPTACK</code> 都没回来」，或者反复
-            <code>MSTNAK</code>。</li>
-          <li><b>端口和密码、ESSID 无关。</b>登录被拒先查 SelfCare 里的「热点安全密码」
-            和「ESSID 别名 ID」，别反复改端口 —— 改端口治不了密码错。</li>
-          <li><b>手机流量、公司 / 校园 Wi-Fi 常封 UDP 高端口。</b>表现是握手阶段完全没回应。
-            换一个 Wi-Fi 或换运营商热点再试，能连上就说明是网络环境挡的。</li>
-          <li><b>切网络时端口会自动回到 62031。</b>国际 BM 和国内 radiowo 用的是同一个端口，
-            正常情况下根本不用手改这一项。</li>
-          <li><b>改完端口要「断开 → 重新连接」才生效。</b>正在登录或已连接时改端口，
-            App 不会自己重连。</li>
-          <li>只有<b>自建 HBLink / 中继</b>才需要动端口；连公共主站时这一项永远是 62031。</li>
-        </ol>
-      </div>
-    </div>
 
-    <div class="txcard">
-      <h3>🔗 链路状态</h3>
-      <div class="txstat">
-        <span class="pill" id="txPillVoc">声码器 <b>未加载</b></span>
-        <span class="pill" id="txPillLink">主站 <b>未连接</b></span>
-        <span class="pill" id="txPillTx">发射 <b>待机</b></span>
-        <span class="pill" id="txPillMic">麦克风 <b>未授权</b></span>
-      </div>
-      <div class="txbtns" style="margin-top:11px">
-        <!-- 连接 / 断开 只在收听页那条发射条上有一份，这里不重复：
-             同 id 出现两次会让 getElementById 只认第一个，另一份点了没反应。 -->
-        <button class="btn" id="txBtnVoc">加载声码器</button>
-        <button class="btn" id="txBtnFec">FEC 自检</button>
-        <button class="btn" id="txBtnMic">申请麦克风权限</button>
-        <button class="btn" id="txBtnCopy">复制报告</button>
-      </div>
-      <div class="txnote">
-        收发都走 MMDVM / Homebrew 协议（UDP 62031），与收听用的 HOSE 是两条独立链路：
-        收听照旧，通联另外登录。密码是 BrandMeister SelfCare 里的
-        <b>热点安全密码</b>，不是账号密码。
-      </div>
-    </div>
-<div class="txcard">
-      <h3>🔊 接收（听对方）</h3>
-      <div class="rxrow tog">
-        <div class="rxlbl"><b>接收</b><span>解出主站推来的语音并播放。关掉就只发不收</span></div>
-        <label class="sw"><input type="checkbox" id="txRxOn" checked><i></i></label>
-      </div>
-      <div class="rxrow">
-        <div class="rxlbl"><b>接收音量</b><span>独立于「收听」页那根音量条，只影响通联的语音</span></div>
-        <div class="rxctl">
-          <input type="range" id="txRxVol" min="0" max="200" value="100" aria-label="接收音量">
-          <span class="mono" id="txRxVolVal">100%</span>
+      <div class="setcard">
+        <h3>收听音频（HOSE / 网页）</h3>
+        <div class="setrow">
+          <div class="setlbl"><b>音量</b><span>与顶栏音量条同步</span></div>
+          <div class="setctl">
+            <input type="range" id="setVol" min="0" max="150" value="80" aria-label="音量">
+            <span class="mono" id="setVolVal">80%</span>
+          </div>
+        </div>
+        <div class="setrow">
+          <div class="setlbl"><b>音量增强</b><span>默认 1×；调高会推近软限幅，声音可能发炸</span></div>
+          <div class="seg" id="segGain">
+            <button data-val="1">1×</button>
+            <button data-val="2">2×</button>
+            <button data-val="3">3×</button>
+          </div>
+        </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>窄带增强（2.6 kHz）</b><span>提升 DMR 辅音清晰度；若小喇叭发刺可关闭对比</span></div>
+          <label class="sw"><input type="checkbox" id="setPresence"><i></i></label>
         </div>
       </div>
-      <div class="rxrow">
-        <div class="rxlbl"><b>接收缓冲</b><span>网络不稳就加长。越长越不容易断音，延迟也越大</span></div>
-        <div class="rxctl">
-          <input type="range" id="txRxJit" min="0" max="600" step="60" value="240" aria-label="接收缓冲">
-          <span class="mono" id="txRxJitVal">240ms</span>
+
+      <div class="txcard">
+        <h3>通联音频（MMDVM 收发）</h3>
+        <div class="rxrow tog">
+          <div class="rxlbl"><b>开启接收</b><span>解码主站推送的语音并播放（含个呼）；关闭则只发不收</span></div>
+          <label class="sw"><input type="checkbox" id="txRxOn" checked><i></i></label>
         </div>
-      </div>
-      <div class="rxrow">
-        <div class="rxlbl"><b>链路质量</b><span>按语音包序号跳变统计的丢包，只算「收」这一侧</span></div>
-        <div class="rxctl"><span class="mono wide" id="txRxStats">—</span></div>
-      </div>
-      <div class="rxrow tog">
-        <div class="rxlbl"><b>接收链路自检</b><span>解交织 + 解码，纯本地跑，不需要网络</span></div>
-        <div class="rxctl"><button class="btn sm" id="txBtnRxTest">自检</button></div>
-      </div>
-      <div class="txnote">
-        接收和发射走的是<b>同一条 MMDVM 链路</b>，所以<b>个呼也听得见</b>
-        （Hoseline 只转播组呼）。接收一开声就自动静音 Hoseline，
-        免得同一句话从两条链路各听一遍。<br>
-        <b>能听见谁</b>取决于主站往你这台热点推哪些话组：在 SelfCare 里设成
-        <b>静态话组</b>的会一直推；按住 PTT 在某话组上说过话，该话组也会被
-        <b>动态激活约十分钟</b> —— 和 Pi-Star 的脾气一样。
-      </div>
-    </div>
-<div class="txcard">
-      <h3>🎙 发射（说给对方）</h3>
-      <div class="rxrow">
-        <div class="rxlbl"><b>麦克风增益</b><span>在自动电平的基础上再抬或压。自动电平先把声音拉到固定响度，
-          这一档是你自己的口味 —— 觉得对方听着小声就往右，觉得发炸就往左。
-          <b>往左不只是变小声，是真的少失真</b>（增益在限幅之前）</span></div>
-        <div class="rxctl">
-          <input type="range" id="txMicGain" min="-24" max="12" step="1" value="0" aria-label="麦克风增益">
-          <span class="mono" id="txMicGainVal">0 dB</span>
-        </div>
-      </div>
-      <div class="rxrow">
-        <div class="rxlbl"><b>发射电平</b><span>本次发射的峰值电平（dBFS），每按一次 PTT 重新起算。
-          <b>−18 附近是正常</b>，超过 −6 就贴着满量程了</span></div>
-        <div class="rxctl"><span class="mono wide" id="txLevelDb">—</span></div>
-      </div>
-      <div class="txnote">
-        增益作用在<b>自动电平之后、软限幅之前</b> —— 放在自动电平前面会被它原样抵消，
-        你会觉得「调了没反应」；放在软限幅后面则只能把已经失真的声音调小，毛刺一个不少。<br>
-        往右调太多会触发<b>软限幅</b>：不会硬削出方波，但声音会变「平」，
-        对方听上去就是「一直很响、没有起伏」。<b>−6 ~ +6 dB 是比较安全的区间。</b><br>
-        如果已经拉到 −24 dB 对方还说炸，问题多半不在这一级 ——
-        看松手后的<b>发射小结</b>：<b>采集削波</b>高是手机话筒本身过载（离远点），
-        <b>限幅</b>高才是我们这边太激进。
-      </div>
-    </div>
-<div class="txcard">
-      <h3>🖐 PTT 按钮</h3>
-      <!-- ★ v2.6.3 两种 PTT 手势。
-           按住说话适合手持、边说边看屏幕；点击切换适合单手、或者需要把手机
-           放在桌上边说边做事（按住不放会累，而且长按期间手指挡着屏幕）。 -->
-      <div class="fld"><label>PTT 模式</label>
-        <select id="setPttMode">
-          <option value="hold" selected>按住说话（按住不放才发，松手即停）</option>
-          <option value="toggle">点击切换（点一下开始，再点一下结束）</option>
-        </select></div>
-      <div class="rxrow tog">
-        <div class="rxlbl"><b>PTT 可拖动</b><span>开启后整颗钮能拖到屏幕任意位置，位置自动保存；关闭则回到右下角默认位</span></div>
-        <label class="sw"><input type="checkbox" id="setPttDrag"><i></i></label>
-      </div>
-      <div class="rxrow">
-        <div class="rxlbl"><b>停放位置</b><span id="pttPosInfo">右下角（默认）</span></div>
-        <div class="rxctl"><button class="btn sm" id="setPttReset">重置位置</button></div>
-      </div>
-      <div class="txnote">
-        PTT 默认悬浮在右下角，列表再长也按得到。拖动用的是「按住后移动超过 6px
-        才判定为拖动」的判定：<b>点按</b>发一段短发射，<b>长按</b>边说边拖不动它，
-        <b>拖动</b>则挪位置不发射 —— 三种手势互不打架。<br>
-        选了<b>点击切换</b>时，拖动和「点按发短句」都不生效（点一下就是开/关），
-        因为两种手势会互相误触 —— 那时按钮固定在右下角。<br>
-        关掉开关或点「重置位置」都会让它回到右下角默认位。
-      </div>
-    </div>
-<div class="txcard">
-      <h3>🚫 接收过滤</h3>
-      <div class="rxrow tog">
-        <div class="rxlbl"><b>只收当前话组</b><span>主站同时推多路时不混音，只放你正在用的那个话组</span></div>
-        <label class="sw"><input type="checkbox" id="txRxOnlyTg" checked><i></i></label>
-      </div>
-      <div class="rxrow">
-        <div class="rxlbl"><b>屏蔽呼号</b><span>填呼号或 DMR ID。被屏蔽的人说话直接丢掉，不解码也不占缓冲</span></div>
-        <div class="rxctl">
-          <input class="txt sm" id="txRxBlockIn" placeholder="BH6RGQ 或 4614187"
-                 aria-label="要屏蔽的呼号或 DMR ID">
-          <button class="btn sm" id="txBtnBlockAdd">添加</button>
-        </div>
-      </div>
-      <div class="blockwrap">
-        <div class="blockhdr">已屏蔽 <span class="mono" id="txRxBlockN">0</span>
-          <span class="mono dim2" id="txRxBlockedN"></span></div>
-        <div class="chips" id="txRxBlockList"><span class="empty2">还没屏蔽任何人</span></div>
-        <div class="blockhdr">最近听到 <span class="mono" id="txRxHeardN">0</span></div>
-        <div class="chips" id="txRxHeard"><span class="empty2">通联时自动列出，点一下就屏蔽</span></div>
-        <div class="blockhdr">静音话组 <span class="mono" id="txRxMuteN">0</span>
-          <span class="mono dim2" id="txRxMutedN"></span></div>
-        <div class="chips" id="txRxMuteList"><span class="empty2">还没静音任何话组</span></div>
-        <div class="rxrow" style="padding-top:8px">
-          <div class="rxlbl"><b>加一个话组</b><span>这个组照样能发，只是不出声</span></div>
+        <div class="rxrow">
+          <div class="rxlbl"><b>接收音量</b><span>独立于收听音量，仅影响通联语音</span></div>
           <div class="rxctl">
-            <input class="txt sm" id="txRxMuteIn" inputmode="numeric" placeholder="46001"
-                   aria-label="要静音的话组号">
-            <button class="btn sm" id="txBtnMuteAdd">静音</button>
+            <input type="range" id="txRxVol" min="0" max="200" value="100" aria-label="接收音量">
+            <span class="mono" id="txRxVolVal">100%</span>
           </div>
         </div>
-        <div class="blockhdr">最近话组 <span class="mono" id="txRxTgN">0</span></div>
-        <div class="chips" id="txRxTgList"><span class="empty2">通联时自动列出，点一下就静音</span></div>
+        <div class="rxrow">
+          <div class="rxlbl"><b>接收缓冲</b><span>网络不稳可调长，越长越不易断音但延迟略增</span></div>
+          <div class="rxctl">
+            <input type="range" id="txRxJit" min="0" max="600" step="60" value="240" aria-label="接收缓冲">
+            <span class="mono" id="txRxJitVal">240ms</span>
+          </div>
+        </div>
+        <div class="rxrow">
+          <div class="rxlbl"><b>麦克风增益</b><span>作用在自动电平之后、软限幅之前；建议 −6 ~ +6 dB</span></div>
+          <div class="rxctl">
+            <input type="range" id="txMicGain" min="-24" max="12" step="1" value="0" aria-label="麦克风增益">
+            <span class="mono" id="txMicGainVal">0 dB</span>
+          </div>
+        </div>
+        <div class="rxrow">
+          <div class="rxlbl"><b>本次发射电平</b><span>峰值 dBFS；−18 附近正常，超过 −6 接近满量程</span></div>
+          <div class="rxctl"><span class="mono wide" id="txLevelDb">—</span></div>
+        </div>
+        <details class="sethelp">
+          <summary>📖 收发音频说明</summary>
+          <div class="sethelp-body">
+            · <b>防重音</b>：MMDVM 接收开声时会自动静音 Hoseline，避免同一句话听两遍。<br>
+            · <b>能听见谁</b>：由主站推送决定（SelfCare 静态话组会常驻；发过话的话组会动态激活约 10 分钟）。<br>
+            · <b>麦克风发炸排查</b>：若拉到 −24 dB 仍失真，先看松手后的发射小结 ——「采集削波」高说明手机话筒过载（离远一点）；「限幅」高说明增益偏大。
+          </div>
+        </details>
       </div>
-      <div class="txnote">
-        屏蔽按 <b>DMR ID</b> 生效（谁在说），静音按 <b>话组号</b> 生效（在哪个组说）——
-        两个维度可以叠加。个呼不受话组静音影响。<br>
-        填呼号时会自动查一次 ID 库（RadioID.net）。<br>
-        多路混音：主站会把你订阅过的每个话组都推过来，两路同时到达时听起来
-        就是「几个人一起说话」。开着「只收当前话组」就只放一路 ——
-        你关注的话组有抢断权，别人占着麦也会立刻切过去。
-      </div>
-    </div>
-<div class="txcard">
-      <h3>📜 日志</h3>
-      <div class="txlog" id="txLog"></div>
-      <div class="txbtns" style="margin-top:10px">
-        <button class="btn" id="txBtnClr">清空</button>
-        <button class="btn" id="txBtnCopyLog">复制日志</button>
-      </div>
-    </div>
 
-    <div class="setcard" id="auraCard">
-      <h3>☁️ AURA 云端对讲</h3>
-      <div class="setrow">
-        <div class="setlbl"><b>Hub 地址</b><span>部署方给的 https://…，不带结尾斜杠</span></div>
-        <div class="setctl"><input class="aurainp" id="auraHub" placeholder="https://hub.example.com"></div>
-      </div>
-      <div class="setrow">
-        <div class="setlbl"><b>状态</b><span id="auraDevState">未绑定</span></div>
-        <div class="setctl"><span class="setbadge" id="auraState">未配置</span></div>
-      </div>
-      <div class="setrow">
-        <div class="setlbl"><b>860 账号</b><span>注册 / 重新核验时用</span></div>
-        <div class="setctl"><input class="aurainp" id="auraUser" placeholder="860 账号"></div>
-      </div>
-      <div class="setrow">
-        <div class="setlbl"><b>860 密码</b><span>只用于注册，发完就丢，不保存</span></div>
-        <div class="setctl"><input class="aurainp" id="auraPass" type="password" placeholder="860 密码"></div>
-      </div>
-      <div class="setrow">
-        <div class="setlbl"><b>安全码</b><span>三位数字，登录时用；不保存、不写日志</span></div>
-        <div class="setctl"><input class="aurainp" id="auraCode" inputmode="numeric" maxlength="3" placeholder="318"></div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>允许自签名证书</b><span>Hub 用自签证书时才需要打开；打开后这条链路不再校验证书</span></div>
-        <div class="setctl"><label class="sw"><input type="checkbox" id="auraTrustAll"><i></i></label></div>
-      </div>
-      <div class="setrow tog">
-        <div class="setlbl"><b>开机自动连接</b><span>默认关。打开后每次启动都会占住这个账号的会话，
-          可能让你另一台设备登不上</span></div>
-        <div class="setctl"><label class="sw"><input type="checkbox" id="auraAuto"><i></i></label></div>
-      </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>会话</b><span id="auraSessState">未连接</span></div>
-        <div class="setctl">
-          <button class="btn sm pri" id="auraBtnConn">连接</button>
-          <button class="btn sm" id="auraBtnDisc">断开</button>
+      <div class="txcard">
+        <h3>🖐 PTT 按钮</h3>
+        <!-- ★ v2.6.3 两种 PTT 手势：按住说话 / 点击切换 -->
+        <div class="fld" style="margin-top:10px"><label>PTT 模式</label>
+          <select id="setPttMode">
+            <option value="hold" selected>按住说话（按住不放才发，松手即停）</option>
+            <option value="toggle">点击切换（点一下开始，再点一下结束）</option>
+          </select></div>
+        <div class="rxrow tog">
+          <div class="rxlbl"><b>PTT 可拖动</b><span>开启后可拖到屏幕任意位置并自动保存；关闭回到右下角</span></div>
+          <label class="sw"><input type="checkbox" id="setPttDrag"><i></i></label>
         </div>
-      </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>操作</b><span>第一次：注册 → 自动绑定；以后：填安全码 → 登录</span></div>
-        <div class="setctl">
-          <button class="btn sm" id="auraBtnReg">注册</button>
-          <button class="btn sm pri" id="auraBtnLogin">登录</button>
-          <button class="btn sm" id="auraBtnLogout">注销</button>
-          <button class="btn sm danger" id="auraBtnRelease">释放设备</button>
-          <button class="btn sm" id="auraBtnReverify">重新核验</button>
-          <button class="btn sm" id="auraBtnTest">测试连接</button>
-          <button class="btn sm" id="auraBtnSelf">账号自检</button>
+        <div class="rxrow">
+          <div class="rxlbl"><b>停放位置</b><span id="pttPosInfo">右下角（默认）</span></div>
+          <div class="rxctl"><button class="btn sm" id="setPttReset">重置位置</button></div>
         </div>
-      </div>
-      <div class="setrow" id="auraCertRow" style="display:none">
-        <div class="setlbl"><b>🔐 证书状态</b><span id="auraCertInfo">—</span></div>
-        <div class="setctl"><button class="btn sm" id="auraBtnCert">刷新证书状态</button></div>
-      </div>
-      <div class="setrow" id="aprsRow">
-        <div class="setlbl"><b>📍 APRS 位置</b><span id="aprsStatus">未获取位置</span></div>
-        <div class="setctl">
-          <button class="btn sm" id="btnAprsLoc">获取位置</button>
-          <button class="btn sm pri" id="btnAprsSend">发送 APRS</button>
-        </div>
-      </div>
-      <div class="setrow" id="cqRow">
-        <div class="setlbl"><b>📻 CQ 呼叫</b><span id="cqStatus">未呼叫</span></div>
-        <div class="setctl">
-          <button class="btn sm pri" id="btnCqSend">发送 CQ</button>
-          <button class="btn sm" id="btnCqStop">停止</button>
-        </div>
-      </div>
-      <pre class="auradiag" id="auraDiag"></pre>
-      <pre class="auradiag" id="auraLog"></pre>
-      <div class="setnote">
-        AURA 是<b>第三条链路</b>，和 BM / 国内 DMR 并列：认证走 Hub 的 REST，
-        语音走 <code>/ws/ptt</code> 的二进制帧（PCM 8 kHz），不经过 MMDVM、不需要声码器。
-        <br>设备凭据保存在本机（WebView 私有目录），安全码与 860 密码<b>不保存</b>。
-        <br><b>⚠ 一个账号一份设备凭据</b>（据实测）：在这台注册/核验之后，别的设备
-        上的 OpenRF 会提示登录失败。要换回去：先点上面的<b>「释放设备」</b>，
-        再到 OpenRF 的<b>「设置 → 国服 ID / 重新绑定 / 证书状态」</b>点
-        <b>「重新绑定」</b>（或「手动重新核验」）—— 它会换发一张新证书、把绑定抢回去，
-        同时作废本机这份。
+        <details class="sethelp">
+          <summary>📖 PTT 手势说明</summary>
+          <div class="sethelp-body">
+            按住移动超过 6px 判定为拖动（不触发发射）；选「点击切换」时为防误触会锁定在右下角。
+          </div>
+        </details>
       </div>
     </div>
 
-    <div class="setcard">
-      <h3>🗄 数据与存储</h3>
-      <div class="setrow act">
-        <div class="setlbl"><b>话组库</b><span id="setTgInfo">—</span></div>
-        <div class="setctl"><button class="btn sm" id="setTgRefresh">重新拉取</button></div>
+    <!-- ==================== 二级页：MMDVM 通联 ==================== -->
+    <div class="setsub" id="setSub-mmdvm" data-sub="mmdvm">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>📡 MMDVM 通联</h2>
+        <button type="button" class="sublink" data-jump="diag">诊断与日志 ›</button>
       </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>通话记录</b><span id="setCallInfo">—</span></div>
-        <div class="setctl"><button class="btn sm" id="setCallClear">清空</button></div>
-      </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>录音</b><span id="setRecInfo">—</span></div>
-        <div class="setctl"><button class="btn sm" id="setRecClear">全部清空</button></div>
-      </div>
-      <div class="setrow act">
-        <div class="setlbl"><b>电台资料缓存</b><span id="setHamInfo">—</span></div>
-        <div class="setctl"><button class="btn sm" id="setHamClear">清空</button></div>
-      </div>
-      <div class="setrow">
-        <div class="setlbl"><b>设置备份</b><span>把收听列表、扫描列表、发射参数等全部导出成一个 JSON，换机导入即可</span></div>
-        <div class="setctl">
-          <button class="btn sm" id="setExport">导出</button>
-          <button class="btn sm" id="setImport">导入</button>
-          <button class="btn sm danger" id="setReset">恢复默认</button>
+
+      <div class="txcard">
+        <h3 class="foldh open" id="txFold">⚙️ 主站与身份 <span class="foldico">▸</span></h3>
+        <div class="foldbody open" id="txFoldBody">
+          <div class="txnet" id="txNetHint"></div>
+          <div class="txgrid">
+            <div class="fld fldhost"><label>主站地址</label>
+              <div class="hostbox">
+                <input id="txHost" value="4602.master.brandmeister.network"
+                       placeholder="4602.master.brandmeister.network" autocomplete="off" spellcheck="false">
+                <button type="button" class="hostpick" id="txHostBtn" title="选择主站" aria-label="选择主站">▾</button>
+              </div>
+              <!-- 主站选择面板：固定分「国内 China DMR / 国际 BrandMeister」两组，带搜索 -->
+              <div class="pickpanel" id="txHostList" hidden>
+                <div class="picksearch">
+                  <input id="txHostQ" placeholder="搜索地址 / 国家…" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="pickbody" id="txHostBody"></div>
+              </div>
+            </div>
+            <div class="fld"><label>端口</label>
+              <input id="txPort" type="number" value="62031" inputmode="numeric"></div>
+            <div class="fld"><label>DMR ID</label>
+              <input id="txId" inputmode="numeric" placeholder="4601234" autocomplete="off"></div>
+            <div class="fld"><label>ESSID 别名 ID</label>
+              <select id="txEssid"></select>
+            </div>
+            <div class="fld"><label>热点安全密码</label>
+              <input id="txPwd" type="password" placeholder="SelfCare 里设置" autocomplete="off"></div>
+            <div class="fld"><label>呼号</label>
+              <input id="txCall" placeholder="如 BG7KUH，须与 DMR ID 注册一致"
+                     autocomplete="off" spellcheck="false"></div>
+            <div class="fld"><label>时隙</label>
+              <select id="txSlot"><option value="2" selected>TS2</option><option value="1">TS1</option></select></div>
+            <div class="fld"><label>呼叫类型</label>
+              <select id="txPriv">
+                <option value="0" selected>组呼（话组）</option>
+                <option value="1">个呼（单个 ID）</option>
+              </select></div>
+            <div class="fld"><label>色码</label>
+              <select id="txCc"></select></div>
+          </div>
+
+          <details class="sethelp">
+            <summary>📖 参数填写指南与排障要点（ESSID / 密码 / 回声测试）</summary>
+            <div class="sethelp-body">
+              · <b>主站地址</b>：点输入框右侧 ▾ 选择（国内推荐 <code>8600.radiowo.com</code>，国际推荐 <code>4602.master.brandmeister.network</code>），不要填 <code>hose.brandmeister.network</code>。<br>
+              · <b>热点安全密码</b>：填 SelfCare / radiowo 后台的「热点安全密码」（不是账号登录密码），呼号需与注册一致。<br>
+              · <b>ESSID 别名 ID</b>：绝大多数情况保持 <b>0（不用别名）</b>，与 Pi-Star / DroidStar 的 <code>None</code> 一致。仅当已有另一台热点同时在线、且在 SelfCare 登记过别名时，才选 <code>01</code>~<code>99</code>（未登记选别名会导致配置步 <code>MSTNAK</code>）。<br>
+              · <b>国内网络</b>：使用 86 开头 DMR ID，首次发射前需在 <code>860.radiowo.com/dmrdevices</code> 登记本机。<br>
+              · <b>回声测试</b>：国际网把呼叫类型设为「个呼」、目标填 <code>460997</code>（Parrot），按住 PTT 说话松手后听到回放即链路全通。
+            </div>
+          </details>
         </div>
       </div>
 
-      <div class="setnote">
-        <b>录音</b>和<b>通话记录</b>只存在本机内存里，关掉页面就没了 ——
-        重要的录音请在「录音」标签页里点保存，落到手机存储上。
+      <div class="setcard">
+        <h3>连接选项</h3>
+        <div class="setrow tog">
+          <div class="setlbl"><b>启动时自动登录主站</b><span>打开 App 自动按上次参数连上；参数不全或连续被拒时不会自动撞连</span></div>
+          <label class="sw"><input type="checkbox" id="setAutoConn"><i></i></label>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>发射可用性</b><span id="setTxAvail">通联为实验性功能，尚未被主站拒绝过</span></div>
+          <div class="setctl">
+            <span class="setbadge" id="setTxAvailBadge">实验性</span>
+            <button class="btn sm" id="setTxAvailBtn">前往对讲</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setcard" id="setPortCard">
+        <h3>🔌 常见端口速查</h3>
+        <div class="setrow act">
+          <div class="setlbl">
+            <b>当前端口</b>
+            <span>公共主站一律 <code>62031</code>（UDP）</span>
+          </div>
+          <div class="setctl">
+            <span class="setbadge" id="setPortBadge">62031</span>
+            <button class="btn sm" id="setPortGo">去改</button>
+          </div>
+        </div>
+        <div class="portlist" id="setPortList">
+          <div class="portrow" data-port="62031">
+            <span class="pn">62031</span>
+            <span class="pp udp">UDP</span>
+            <div class="pd"><b>MMDVM / Homebrew（主用）</b>
+              <span>BrandMeister、国内 radiowo、自建 HBLink 默认端口，<b>本 App 填这个</b>。</span></div>
+            <button class="btn sm" data-port="62031">填入</button>
+          </div>
+          <div class="portrow" data-port="55555">
+            <span class="pn">55555</span>
+            <span class="pp udp">UDP</span>
+            <div class="pd"><b>DMR+（DMRPlus / IPSC2）</b>
+              <span>另一套 DMR 网络端口，与 BrandMeister 不通用。</span></div>
+            <button class="btn sm" data-port="55555">填入</button>
+          </div>
+          <div class="portrow" data-port="62035">
+            <span class="pn">62035</span>
+            <span class="pp udp">UDP</span>
+            <div class="pd"><b>OpenBridge（HBLink 互联）</b>
+              <span>自建中继互联用，个人热点不涉及。</span></div>
+            <button class="btn sm" data-port="62035">填入</button>
+          </div>
+          <div class="portrow" data-port="443">
+            <span class="pn">443</span>
+            <span class="pp tcp">TCP</span>
+            <div class="pd"><b>收听与话组表</b>
+              <span>HOSE / radiowo / API 固定走 443（wss / https），<b>不用填</b>。</span></div>
+            <span class="pdtag">自动</span>
+          </div>
+        </div>
+        <details class="sethelp">
+          <summary>📖 端口注意事项（7 条）</summary>
+          <div class="sethelp-body">
+            <ol class="portnote">
+              <li><b>62031 是 UDP，不是 TCP。</b>防火墙 / 路由器只放行 TCP 照样连不上。</li>
+              <li><b>端口填错不会有明确报错</b>，表现为握手包发出后无 <code>RPTACK</code> 回应。</li>
+              <li><b>登录被拒先查密码和 ESSID</b>，不要反复改端口。</li>
+              <li><b>手机流量、公司 / 校园 Wi-Fi 常封 UDP 高端口</b>，握手无回应时请换网络再试。</li>
+              <li><b>切网络时端口会自动回到 62031</b>，公共主站无需手改。</li>
+              <li><b>改完端口要「断开 → 重新连接」才生效</b>，已连接会话不会自动重连。</li>
+              <li>仅<b>自建 HBLink / 中继</b>需要改端口；公共主站固定 62031。</li>
+            </ol>
+          </div>
+        </details>
       </div>
     </div>
 
-    <div class="setcard">
-      <h3>ℹ️ 关于</h3>
-      <div class="kvline"><span>版本</span><b id="setVer">—</b></div>
-      <div class="kvline"><span>运行环境</span><b id="setEnv">—</b></div>
-      <div class="kvline"><span>本地存储</span><b id="setQuota">—</b></div>
-      <div class="kvline"><span>当前网络</span><b id="setNetName">—</b></div>
-      <div class="kvline"><span>话组数据</span><b id="setTgSrc">—</b></div>
-      <div class="kvline"><span>发射功能</span><b id="setTxState">—</b></div>
-      <div class="kvline"><span>设计</span><b class="byline">BH6RGQ</b></div>
-      <div class="setnote">
-        <b>信标 DMR 收听台</b> —— 支持两套 DMR 网络，在「收听」页顶部一键切换：<br>
-        · <b>国际 BrandMeister</b>：收听走 HOSE（<code>hose.brandmeister.network</code>），
-        通联走 MMDVM / Homebrew（<code>&lt;主站ID&gt;.master.brandmeister.network:62031</code>）。<br>
-        · <b>国内 China DMR</b>：收听走 radiowo 的 WebSocket
-        （<code>860.radiowo.com/ws/listen</code>，服务端已解码，<b>不需要声码器</b>），
-        通联走 <code>8600.radiowo.com:62031</code>。<br>
-        两套网络的订阅、话组库、实时活动、主站都是分开的，切过去各用各的。
+    <!-- ==================== 二级页：AURA 云端对讲 ==================== -->
+    <div class="setsub" id="setSub-aura" data-sub="aura">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>☁️ AURA 云端对讲</h2>
+        <button type="button" class="sublink" data-jump="ham">APRS / CQ ›</button>
       </div>
-      <div class="setnote">
-        <b>通联功能声明</b> —— 收听、看板、录音、话组库等功能<b>不受通联影响</b>，
-        始终可用。通联属于实验性功能：它要求主站接受本机作为一台热点登录，
-        而 BrandMeister 对<b>一个 DMR ID 只允许一台热点在线</b>。
-        如果这个 ID 上已经有别的热点（Pi-Star / openSPOT / BlueDV 等），
-        本机必须配一个 <code>01</code>~<code>99</code> 的 <b>ESSID 别名 ID</b>
-        才能与之并存，否则登录会被连续拒绝（<code>MSTNAK</code>）。
-        连续被拒到上限时，对讲页顶部会明确显示
-        「<b>因技术问题，DMR 发射暂不开放</b>」，并在「📡 对讲」页给出原因与排查步骤 ——
-        届时请改用其它设备发射，本 App 继续用于收听。
+
+      <div class="setcard" id="auraCard">
+        <h3>服务器与账号</h3>
+        <div class="setrow">
+          <div class="setlbl"><b>Hub 地址</b><span>部署方给的 https://…，不带结尾斜杠</span></div>
+          <div class="setctl"><input class="aurainp" id="auraHub" placeholder="https://hub.example.com"></div>
+        </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>设备状态</b><span id="auraDevState">未绑定</span></div>
+          <div class="setctl"><span class="setbadge" id="auraState">未配置</span></div>
+        </div>
+        <div class="setrow">
+          <div class="setlbl"><b>860 账号</b><span>注册 / 重新核验时用</span></div>
+          <div class="setctl"><input class="aurainp" id="auraUser" placeholder="860 账号"></div>
+        </div>
+        <div class="setrow">
+          <div class="setlbl"><b>860 密码</b><span>只用于注册，发完即丢，不保存</span></div>
+          <div class="setctl"><input class="aurainp" id="auraPass" type="password" placeholder="860 密码"></div>
+        </div>
+        <div class="setrow">
+          <div class="setlbl"><b>安全码</b><span>三位数字，登录时用，不保存</span></div>
+          <div class="setctl"><input class="aurainp" id="auraCode" inputmode="numeric" maxlength="3" placeholder="318"></div>
+        </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>允许自签名证书</b><span>仅 Hub 使用自签证书时开启</span></div>
+          <div class="setctl"><label class="sw"><input type="checkbox" id="auraTrustAll"><i></i></label></div>
+        </div>
+        <div class="setrow tog">
+          <div class="setlbl"><b>开机自动连接</b><span>开启后启动会占住账号会话，可能影响另一台设备登录</span></div>
+          <div class="setctl"><label class="sw"><input type="checkbox" id="auraAuto"><i></i></label></div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>会话</b><span id="auraSessState">未连接</span></div>
+          <div class="setctl">
+            <button class="btn sm pri" id="auraBtnConn">连接</button>
+            <button class="btn sm" id="auraBtnDisc">断开</button>
+          </div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>账号操作</b><span>首次先注册绑定；之后填安全码登录</span></div>
+          <div class="setctl">
+            <button class="btn sm pri" id="auraBtnLogin">登录</button>
+            <button class="btn sm" id="auraBtnReg">注册</button>
+            <button class="btn sm" id="auraBtnLogout">注销</button>
+          </div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>设备维护</b><span>排查连接或释放当前设备凭据</span></div>
+          <div class="setctl">
+            <button class="btn sm" id="auraBtnTest">测试连接</button>
+            <button class="btn sm" id="auraBtnSelf">账号自检</button>
+            <button class="btn sm" id="auraBtnReverify">重新核验</button>
+            <button class="btn sm danger" id="auraBtnRelease">释放设备</button>
+          </div>
+        </div>
+        <div class="setrow act" id="auraCertRow" style="display:none">
+          <div class="setlbl"><b>🔐 证书状态</b><span id="auraCertInfo">—</span></div>
+          <div class="setctl"><button class="btn sm" id="auraBtnCert">刷新证书状态</button></div>
+        </div>
+        <details class="sethelp">
+          <summary>📖 AURA 链路与多设备切换说明</summary>
+          <div class="sethelp-body">
+            AURA 语音走 <code>/ws/ptt</code>（PCM 8 kHz），不经过 MMDVM、不需要声码器；设备凭据存本机，安全码与 860 密码不保存。<br>
+            <b>⚠ 一号一证</b>：在这台设备注册/核验后，其它设备上的 OpenRF 会提示登录失败。要换回去：先点「释放设备」，再到 OpenRF 的「设置 → 国服 ID / 证书状态」点「重新绑定」或「手动重新核验」。
+          </div>
+        </details>
       </div>
-      <div class="setnote">
-        <b>Design by BH6RGQ</b><br>
-        本项目以 <b>GPL-3.0</b> 开源发布，可以自由使用、修改与再分发，
-        条件是保留同样的开源许可与作者署名。<br>
-        程序实现部分包含 GPL-3.0 / GPL-2.0 开源组件
-        （DroidStar、MMDVMHost、mbelib 等），其著作权归各自作者所有，
-        详见仓库根目录的 LICENSE 与 THIRD-PARTY.md。
+
+      <div class="setcard">
+        <h3>AURA 诊断输出</h3>
+        <div class="setnote" style="border-top:none;padding-bottom:6px">执行「测试连接 / 账号自检」或连接出错时会在此显示详情</div>
+        <pre class="auradiag" id="auraDiag"></pre>
+        <pre class="auradiag" id="auraLog"></pre>
+      </div>
+    </div>
+
+    <!-- ==================== 二级页：APRS 与 CQ 呼叫 ==================== -->
+    <div class="setsub" id="setSub-ham" data-sub="ham">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>📍 APRS 与 CQ 呼叫</h2>
+      </div>
+
+      <div class="setcard">
+        <h3>📍 APRS 位置上报</h3>
+        <div class="setrow act" id="aprsRow">
+          <div class="setlbl"><b>当前位置 / 六位网格</b><span id="aprsStatus">未获取位置</span></div>
+          <div class="setctl">
+            <button class="btn sm" id="btnAprsLoc">获取位置</button>
+            <button class="btn sm pri" id="btnAprsSend">发送 APRS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setcard">
+        <h3>📻 CQ 通用呼叫</h3>
+        <div class="setrow act" id="cqRow">
+          <div class="setlbl"><b>呼叫状态</b><span id="cqStatus">未呼叫</span></div>
+          <div class="setctl">
+            <button class="btn sm pri" id="btnCqSend">发送 CQ</button>
+            <button class="btn sm" id="btnCqStop">停止</button>
+          </div>
+        </div>
+        <div class="setnote">发送通用呼叫（<code>CQ CQ CQ de 呼号 K</code>），自带 5 秒防抖保护；需先登录 AURA 账号。</div>
+      </div>
+    </div>
+
+    <!-- ==================== 二级页：接收过滤与静音 ==================== -->
+    <div class="setsub" id="setSub-filter" data-sub="filter">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>🚫 接收过滤与静音</h2>
+      </div>
+
+      <div class="txcard">
+        <h3>话组与呼号过滤</h3>
+        <div class="rxrow tog">
+          <div class="rxlbl"><b>只收当前话组</b><span>主站同时推多路时不混音，只放正在使用的话组</span></div>
+          <label class="sw"><input type="checkbox" id="txRxOnlyTg" checked><i></i></label>
+        </div>
+        <div class="rxrow">
+          <div class="rxlbl"><b>屏蔽呼号</b><span>填呼号或 DMR ID，被屏蔽者说话直接丢弃不解码</span></div>
+          <div class="rxctl">
+            <input class="txt sm" id="txRxBlockIn" placeholder="BH6RGQ 或 4614187"
+                   aria-label="要屏蔽的呼号或 DMR ID">
+            <button class="btn sm" id="txBtnBlockAdd">添加</button>
+          </div>
+        </div>
+        <div class="blockwrap">
+          <div class="blockhdr">已屏蔽 <span class="mono" id="txRxBlockN">0</span>
+            <span class="mono dim2" id="txRxBlockedN"></span></div>
+          <div class="chips" id="txRxBlockList"><span class="empty2">还没屏蔽任何人</span></div>
+          <div class="blockhdr">最近听到 <span class="mono" id="txRxHeardN">0</span></div>
+          <div class="chips" id="txRxHeard"><span class="empty2">通联时自动列出，点一下就屏蔽</span></div>
+          <div class="blockhdr">静音话组 <span class="mono" id="txRxMuteN">0</span>
+            <span class="mono dim2" id="txRxMutedN"></span></div>
+          <div class="chips" id="txRxMuteList"><span class="empty2">还没静音任何话组</span></div>
+          <div class="rxrow" style="padding-top:8px">
+            <div class="rxlbl"><b>静音一个话组</b><span>该组照样能发，只是不出声</span></div>
+            <div class="rxctl">
+              <input class="txt sm" id="txRxMuteIn" inputmode="numeric" placeholder="46001"
+                     aria-label="要静音的话组号">
+              <button class="btn sm" id="txBtnMuteAdd">静音</button>
+            </div>
+          </div>
+          <div class="blockhdr">最近话组 <span class="mono" id="txRxTgN">0</span></div>
+          <div class="chips" id="txRxTgList"><span class="empty2">通联时自动列出，点一下就静音</span></div>
+        </div>
+        <details class="sethelp">
+          <summary>📖 过滤规则说明</summary>
+          <div class="sethelp-body">
+            屏蔽按 <b>DMR ID</b> 生效（填呼号会自动查 RadioID.net），静音按 <b>话组号</b> 生效，两者可叠加；个呼不受话组静音影响。
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- ==================== 二级页：诊断与日志 ==================== -->
+    <div class="setsub" id="setSub-diag" data-sub="diag">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>🛠️ 诊断与日志</h2>
+      </div>
+
+      <div class="txcard">
+        <h3>🔗 链路与硬件状态</h3>
+        <div class="txstat" style="margin-top:11px">
+          <span class="pill" id="txPillVoc">声码器 <b>未加载</b></span>
+          <span class="pill" id="txPillLink">主站 <b>未连接</b></span>
+          <span class="pill" id="txPillTx">发射 <b>待机</b></span>
+          <span class="pill" id="txPillMic">麦克风 <b>未授权</b></span>
+        </div>
+        <div class="txbtns" style="margin-top:11px">
+          <button class="btn" id="txBtnVoc">加载声码器</button>
+          <button class="btn" id="txBtnMic">申请麦克风权限</button>
+          <button class="btn" id="txBtnFec">FEC 自检</button>
+          <button class="btn" id="txBtnCopy">复制报告</button>
+        </div>
+      </div>
+
+      <div class="setcard">
+        <h3>📊 音频与接收自检</h3>
+        <div class="setrow col">
+          <div class="setlbl"><b>音频自检</b><span>收不到声音时看此行：<b>环=on</b> 正常，<b>ctx≠running</b> 表示被系统挂起，<b>闸=让位</b> 表示已交原生播放</span></div>
+          <div class="setctl"><span class="mono" id="audioDiag">—</span></div>
+        </div>
+        <div class="setrow">
+          <div class="setlbl"><b>链路质量</b><span>按语音包序号跳变统计接收侧丢包</span></div>
+          <div class="setctl"><span class="mono wide" id="txRxStats">—</span></div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>接收链路自检</b><span>纯本地跑解交织 + 解码，无需网络</span></div>
+          <div class="setctl"><button class="btn sm" id="txBtnRxTest">自检</button></div>
+        </div>
+      </div>
+
+      <div class="txcard">
+        <h3>📜 日志</h3>
+        <div class="txlog" id="txLog" style="margin-top:10px"></div>
+        <div class="txbtns" style="margin-top:10px">
+          <button class="btn" id="txBtnClr">清空</button>
+          <button class="btn" id="txBtnCopyLog">复制日志</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 二级页：数据与备份 ==================== -->
+    <div class="setsub" id="setSub-data" data-sub="data">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>🗄 数据与备份</h2>
+      </div>
+
+      <div class="setcard">
+        <h3>本地缓存</h3>
+        <div class="setrow act">
+          <div class="setlbl"><b>话组库</b><span id="setTgInfo">—</span></div>
+          <div class="setctl"><button class="btn sm" id="setTgRefresh">重新拉取</button></div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>通话记录</b><span id="setCallInfo">—</span></div>
+          <div class="setctl"><button class="btn sm" id="setCallClear">清空</button></div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>录音</b><span id="setRecInfo">—</span></div>
+          <div class="setctl"><button class="btn sm" id="setRecClear">全部清空</button></div>
+        </div>
+        <div class="setrow act">
+          <div class="setlbl"><b>电台资料缓存</b><span id="setHamInfo">—</span></div>
+          <div class="setctl"><button class="btn sm" id="setHamClear">清空</button></div>
+        </div>
+        <div class="setnote">录音和通话记录仅存于内存，关闭页面会清空；重要录音请在「录音」标签页点保存。</div>
+      </div>
+
+      <div class="setcard">
+        <h3>设置备份</h3>
+        <div class="setrow">
+          <div class="setlbl"><b>导入 / 导出 JSON</b><span>备份收听列表、扫描列表与发射参数，换机一键还原</span></div>
+          <div class="setctl">
+            <button class="btn sm" id="setExport">导出</button>
+            <button class="btn sm" id="setImport">导入</button>
+            <button class="btn sm danger" id="setReset">恢复默认</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 二级页：关于 ==================== -->
+    <div class="setsub" id="setSub-about" data-sub="about">
+      <div class="setsubbar">
+        <button type="button" class="setback">‹ 设置</button>
+        <h2>ℹ️ 关于</h2>
+      </div>
+
+      <div class="setcard">
+        <h3>应用信息</h3>
+        <div class="kvline"><span>版本</span><b id="setVer">—</b></div>
+        <div class="kvline"><span>运行环境</span><b id="setEnv">—</b></div>
+        <div class="kvline"><span>本地存储</span><b id="setQuota">—</b></div>
+        <div class="kvline"><span>当前网络</span><b id="setNetName">—</b></div>
+        <div class="kvline"><span>话组数据</span><b id="setTgSrc">—</b></div>
+        <div class="kvline"><span>发射功能</span><b id="setTxState">—</b></div>
+        <div class="kvline"><span>设计</span><b class="byline">BH6RGQ</b></div>
+        <details class="sethelp">
+          <summary>📖 网络说明、通联声明与开源许可（GPL-3.0）</summary>
+          <div class="sethelp-body">
+            <b>网络架构</b>：支持在首页顶部切换两套独立网络 —— 国际 BrandMeister（收听 HOSE，通联 MMDVM UDP 62031）与国内 China DMR（收听 <code>860.radiowo.com/ws/listen</code> 无需声码器，通联 <code>8600.radiowo.com:62031</code>）。<br>
+            <b>通联声明</b>：收听、看板、录音与话组库始终可用。通联为实验性功能，连续被主站拒绝到上限时会暂停发射，收听不受影响。<br>
+            <b>Design by BH6RGQ · GPL-3.0</b>：本项目及内置开源组件（DroidStar、MMDVMHost、mbelib 等）按 GPL-3.0 / GPL-2.0 许可发布，详见仓库根目录 LICENSE 与 THIRD-PARTY.md。
+          </div>
+        </details>
       </div>
     </div>
 
   </div>
 </div>
-
 <div class="modal" id="stationModal">
   <div class="box">
     <div class="mh">
@@ -21259,10 +21389,11 @@ function txIdentWire(){
     toast('主站已设为 '+sel.value);
   });
 
-  /* 「更多设置」：跳到设置页，展开主站卡片并滚过去 */
+  /* 「更多设置」：跳到设置页的 MMDVM 通联二级页，并展开主站卡片 */
   const cfg=txEl('txCfgBtn');
   if(cfg)cfg.addEventListener('click',()=>{
     setView('settings');
+    setSub('mmdvm');
     txFoldSet(true);
     const f=txEl('txFold');
     if(f)setTimeout(()=>{try{f.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}},140);
@@ -21321,6 +21452,7 @@ function portWire(){
   });
   const go=txEl('setPortGo');
   if(go)go.addEventListener('click',()=>{
+    setSub('mmdvm');
     txFoldSet(true);
     const f=txEl('txPort');
     if(f)setTimeout(()=>{
@@ -24818,13 +24950,13 @@ function auraRenderLive(){
 function auraRenderSet(){
   const st=$('#auraState');
   if(st){
-    if(!AURA.hub){ st.textContent='未配置 Hub 地址'; st.className='badge'; }
-    else if(!AURA.loggedIn()){ st.textContent='Hub 已配置 · 未登录'; st.className='badge warn'; }
+    if(!AURA.hub){ st.textContent='未配置 Hub 地址'; st.className='setbadge'; }
+    else if(!AURA.loggedIn()){ st.textContent='Hub 已配置 · 未登录'; st.className='setbadge warn'; }
     else {
       st.textContent='已登录 '+(AURA.callsign||AURA.uid||'')
         +(AURA.wsOpen?' · 已连接':' · 未连接')
         +(AURA.cur?(' · 已加入 '+(AURA.cur.name||AURA.cur.tg)):'');
-      st.className='badge ok';
+      st.className='setbadge ok';
     }
   }
   const dev=$('#auraDevState');
@@ -24841,6 +24973,7 @@ function auraRenderSet(){
   const bc=$('#auraBtnConn'), bd=$('#auraBtnDisc');
   if(bc)bc.disabled=!AURA.loggedIn()||AURA.wsOpen||AURA.busy;
   if(bd)bd.disabled=!AURA.wsOpen&&!AURA.cur;
+  if(typeof renderSetSummaries==='function')renderSetSummaries();
 }
 
 /* ===================== AURA 的 PTT =====================
@@ -27410,56 +27543,111 @@ function txFoldSet(open){
   store.set('txFold',!!open);
 }
 
-/* ============================ 设置页折叠（手风琴） ============================
-   设置页十几个区块全展开要滑好几屏，找一项得从头翻到尾。
-   这里把每张卡片都变成「只留标题、点开才展开」，一屏就能扫完全部条目。
-
-   两个刻意的选择：
-   ① **不搬 DOM**。只给卡片加 .foldable/.open，靠 CSS 的 :not(h3) 隐藏兄弟节点。
-      搬节点会把卡片里那些绝对定位的面板（主站选择列表）弄坏 ——
-      .setwrap .txcard 的注释里已经写过「千万别加 overflow:hidden」，同理。
-   ② **跳过已经有自己折叠机制的卡片**（⚙️ 主站与身份），否则会出现两层折叠。 */
+/* ============================ 设置页二级菜单 ============================
+   设置页采用「二级菜单」架构：
+   - 首页（#setHome）按 4 组列出 9 个分类入口 + 实时状态摘要 + 搜索框，手机一屏全览；
+   - 点击任意条目进入对应二级子页（.setsub），卡片直接展开，顶部带「‹ 设置」返回栏；
+   - 保留 .foldable / setFoldSet / setFoldOpenByTitle / setFoldCollapseAll 接口，
+     供程序联动（如出错跳日志、更多设置跳主站）与回归测试使用。 */
 const SET_FOLD_KEY='setOpen';
+let setCurSub=null;
+
+function setSub(id){
+  const root=document.getElementById('viewSettings');
+  if(!root)return;
+  const target=id?root.querySelector('.setsub[data-sub="'+id+'"]'):null;
+  setCurSub=target?id:null;
+  root.classList.toggle('in-sub',!!target);
+  root.querySelectorAll('.setsub').forEach(p=>{
+    const on=p===target;
+    p.classList.toggle('on',on);
+    if(on){
+      p.querySelectorAll('.foldable').forEach(c=>{
+        c.classList.add('open');
+        const h=c.querySelector(':scope > h3');
+        if(h)h.setAttribute('aria-expanded','true');
+      });
+    }
+  });
+  if(target){
+    if(id==='mmdvm')txFoldSet(true);
+    try{ window.scrollTo({top:0,behavior:'instant'}); }catch(e){ try{ window.scrollTo(0,0); }catch(e2){} }
+  }else{
+    renderSetSummaries();
+  }
+}
+
+function setSearchApply(q){
+  const home=document.getElementById('setHome');
+  if(!home)return;
+  const kw=String(q||'').trim().toLowerCase();
+  const wrap=document.getElementById('setSearchWrap');
+  if(wrap)wrap.classList.toggle('has',!!kw);
+  let visTotal=0;
+  home.querySelectorAll('.setgroup').forEach(grp=>{
+    let visGrp=0;
+    grp.querySelectorAll('.setnav').forEach(btn=>{
+      const hay=(btn.textContent+' '+(btn.dataset.kw||'')).toLowerCase();
+      const show=!kw||hay.indexOf(kw)>=0;
+      btn.classList.toggle('hidden',!show);
+      if(show){ visGrp++; visTotal++; }
+    });
+    grp.classList.toggle('hidden',visGrp===0);
+  });
+  const emp=document.getElementById('setSearchEmpty');
+  if(emp)emp.classList.toggle('on',!!kw&&visTotal===0);
+}
 
 function setFoldInit(){
   const root=document.getElementById('viewSettings');
   if(!root)return;
-  let saved=store.get(SET_FOLD_KEY,null);
-  if(!saved||typeof saved!=='object')saved={};
 
+  /* 标记所有子页卡片为 .foldable（保留程序化联动与测试钩子） */
   root.querySelectorAll('.setcard,.txcard').forEach((card,i)=>{
     const h=card.querySelector(':scope > h3');
     if(!h)return;
     /* 自己带 foldbody 的（主站与身份）跳过 */
     if(card.querySelector(':scope > .foldbody')||h.classList.contains('foldh'))return;
     if(card.classList.contains('foldable'))return;   // 重复调用保护
-
-    const key=card.id||('c'+i);
-    card.dataset.foldKey=key;
+    card.dataset.foldKey=card.id||('c'+i);
     card.classList.add('foldable');
     h.classList.add('foldh');
-
-    if(!h.querySelector('.foldico')){
-      const ic=document.createElement('span');
-      ic.className='foldico';
-      ic.textContent='▸';
-      h.appendChild(ic);
-    }
-    /* 键盘/读屏也能用：标题当按钮 */
-    h.setAttribute('role','button');
-    h.setAttribute('tabindex','0');
-
-    setFoldSet(card,!!saved[key],false);
-
-    h.addEventListener('click',()=>setFoldSet(card,!card.classList.contains('open'),true));
-    h.addEventListener('keydown',e=>{
-      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); h.click(); }
-    });
+    h.setAttribute('aria-expanded','false');
   });
+
+  if(root.dataset.menuWired)return;
+  root.dataset.menuWired='1';
+
+  /* 首页菜单点击进入二级页 */
+  root.addEventListener('click',e=>{
+    const nav=e.target.closest('.setnav[data-sub]');
+    if(nav){ setSub(nav.dataset.sub); return; }
+    const back=e.target.closest('.setback');
+    if(back){ setSub(null); return; }
+    const jump=e.target.closest('[data-jump]');
+    if(jump){ setSub(jump.dataset.jump); return; }
+  });
+
+  /* 首页实时搜索 */
+  const inp=document.getElementById('setSearch');
+  const clr=document.getElementById('setSearchClr');
+  if(inp){
+    inp.addEventListener('input',()=>setSearchApply(inp.value));
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){ inp.value=''; setSearchApply(''); }
+    });
+  }
+  if(clr&&inp){
+    clr.addEventListener('click',()=>{ inp.value=''; setSearchApply(''); inp.focus(); });
+  }
 }
 
 function setFoldSet(card,open,persist){
   if(!card)return;
+  if(open){
+    const sub=card.closest('.setsub');
+    if(sub&&sub.dataset.sub&&setCurSub!==sub.dataset.sub)setSub(sub.dataset.sub);
+  }
   card.classList.toggle('open',!!open);
   const h=card.querySelector(':scope > h3');
   if(h)h.setAttribute('aria-expanded',open?'true':'false');
@@ -27470,8 +27658,7 @@ function setFoldSet(card,open,persist){
   store.set(SET_FOLD_KEY,s);
 }
 
-/* 按标题关键词展开某一项 —— 给「连接失败 → 自动翻到日志」这类联动用。
-   persist=false 表示只在这次展开，不记住 —— 排障用的临时展开不该污染下次的默认状态。 */
+/* 按标题关键词定位并打开对应子页 —— 给「连接失败 → 自动翻到日志」这类联动用。 */
 function setFoldOpenByTitle(kw,persist){
   const root=document.getElementById('viewSettings');
   if(!root)return false;
@@ -27483,14 +27670,14 @@ function setFoldOpenByTitle(kw,persist){
   return hit;
 }
 
-/* 离开设置页时把所有展开的卡片收回去。
-   展开的唯一目的是「找某一项」，切走就说明找完了 ——
-   下次回来该是一屏扫全的初始状态，而不是先滚过上次留下的三四屏内容。
-   切回来时不重新展开，也就不需要记住「离开前展开了哪几个」。 */
+/* 离开设置页时回到一级菜单首页并收起卡片，下次进来一屏清爽。 */
 function setFoldCollapseAll(){
   const root=document.getElementById('viewSettings');
   if(!root)return;
   root.querySelectorAll('.foldable.open').forEach(card=>setFoldSet(card,false,true));
+  const inp=document.getElementById('setSearch');
+  if(inp&&inp.value){ inp.value=''; setSearchApply(''); }
+  setSub(null);
 }
 
 txInitCc();
@@ -27545,32 +27732,27 @@ function applyVolume(pct){
   Audio_.setVol(state.volume);
   store.set('volume',state.volume);
 }
-/* 发射页和设置页各有一套状态徽标，任何一处变了都要两处一起刷 */
+/* 更新通联状态摘要与发射可用性徽标 */
 function setSyncTx(){
   const q=id=>document.getElementById(id);
-  const vb=q('setVocBadge');
-  if(vb){ vb.textContent=TX.voc?'已就绪':'未加载'; vb.className='setbadge '+(TX.voc?'ok':'bad'); }
-  let mic=false;
-  try{ mic=!!(typeof Android!=='undefined'&&Android.hasMicPermission&&Android.hasMicPermission()); }catch(e){}
-  const mb=q('setMicBadge');
-  if(mb){ mb.textContent=mic?'已授权':'未授权'; mb.className='setbadge '+(mic?'ok':'warn'); }
   const ts=q('setTxSum');
   if(ts){
     const g=id=>{ const e=document.getElementById(id); return e?String(e.value||'').trim():''; };
     const host=g('txHost'), id=g('txId'), call=g('txCall'), ess=g('txEssid');
-    /* 主站地址有预填值，所以「填了没有」只看呼号和 DMR ID。
-     * 登录 ID 要显式算出来给用户看 —— ESSID 填了没生效是最难自己发现的问题。 */
-    if(id||call){
+    const shortHost=host.replace(/\.master\.brandmeister\.network$/,'').replace(/\.radiowo\.com$/,'');
+    if(TX.blocked){
+      ts.textContent='暂不开放'; ts.className='ssum bad';
+    }else if(TX.conn){
+      ts.textContent='已连接'+(call?' · '+call:''); ts.className='ssum ok';
+    }else if(id||call){
       const n=parseInt(id,10)||0;
       const e2=parseInt(ess,10);
       const hasEss=Number.isFinite(e2)&&e2>0&&e2<=99;
-      const login=(n>0&&hasEss)?(n*100+e2):n;
-      ts.textContent=[call||'未填呼号',
-                      n>0?('登录 ID '+login):'未填 ID',
-                      hasEss?('别名 '+String(e2).padStart(2,'0')):'未用别名',
-                      host||'未填主站'].join(' · ');
+      const tag=call||(n>0?String(hasEss?n*100+e2:n):'');
+      ts.textContent=[tag,shortHost].filter(Boolean).join(' · ')||'已配置';
+      ts.className='ssum';
     }else{
-      ts.textContent='还没填 —— 呼号、DMR ID、热点安全密码三样都要填';
+      ts.textContent='未配置'; ts.className='ssum';
     }
   }
   /* 发射可用性：被连续拒绝过就一直显示「暂不开放」，直到用户重新启用 */
@@ -27586,6 +27768,60 @@ function setSyncTx(){
       ab.textContent='实验性'; ab.className='setbadge warn';
       av.textContent='通联为实验性功能，尚未被主站拒绝过';
     }
+  }
+  renderSetSummaries();
+}
+/* 一级菜单首页各条目的实时右侧摘要 */
+function renderSetSummaries(){
+  let tx;
+  try{ tx=TX; }catch(e){ return; }
+  const q=id=>document.getElementById(id);
+  const sg=q('sumGeneral');
+  if(sg){
+    const th=state.theme==='dark'?'深色':(state.theme==='light'?'浅色':'跟随系统');
+    sg.textContent=th+(state.simple?' · 简洁':'');
+  }
+  const sa=q('sumAudio');
+  if(sa){
+    sa.textContent=Math.round((state.volume||0)*100)+'% · '+(state.pttMode==='toggle'?'点击':'按住');
+  }
+  const sau=q('sumAura');
+  if(sau&&typeof AURA!=='undefined'){
+    if(!AURA.hub){ sau.textContent='未配置'; sau.className='ssum'; }
+    else if(!AURA.loggedIn()){ sau.textContent='未登录'; sau.className='ssum warn'; }
+    else{
+      sau.textContent=(AURA.wsOpen?'已连 ':'已登 ')+(AURA.callsign||AURA.uid||'');
+      sau.className='ssum ok';
+    }
+  }
+  const sh=q('sumHam');
+  if(sh){
+    const ap=q('aprsStatus'), cq=q('cqStatus');
+    const apTxt=ap?String(ap.textContent||'').trim():'';
+    const cqTxt=cq?String(cq.textContent||'').trim():'';
+    if(cqTxt&&cqTxt!=='未呼叫'){ sh.textContent=cqTxt; sh.className='ssum ok'; }
+    else if(apTxt&&apTxt!=='未获取位置'){ sh.textContent=apTxt.slice(0,18); sh.className='ssum'; }
+    else{ sh.textContent='未定位'; sh.className='ssum'; }
+  }
+  const sf=q('sumFilter');
+  if(sf){
+    const bN=Number((q('txRxBlockN')||{}).textContent)||0;
+    const mN=Number((q('txRxMuteN')||{}).textContent)||0;
+    const only=q('txRxOnlyTg')&&q('txRxOnlyTg').checked;
+    sf.textContent=(bN||mN)?('屏蔽 '+bN+' · 静音 '+mN):(only?'只收当前组':'全部接收');
+  }
+  const sd=q('sumDiag');
+  if(sd){
+    if(tx.blocked){ sd.textContent='连接异常'; sd.className='ssum bad'; }
+    else if(tx.conn){ sd.textContent='主站已连'; sd.className='ssum ok'; }
+    else if(tx.voc){ sd.textContent='声码器就绪'; sd.className='ssum'; }
+    else{ sd.textContent='待机'; sd.className='ssum'; }
+  }
+  const sda=q('sumData');
+  if(sda)sda.textContent=fmtBytes(storeBytes());
+  const sab=q('sumAbout');
+  if(sab){
+    sab.textContent=(ANDROID&&typeof ANDROID.version==='function')?('v'+ANDROID.version()):('r'+PAGE_VER);
   }
 }
 function renderSet(){
@@ -27740,22 +27976,6 @@ $('#setAutoN').addEventListener('input',e=>{
   $('#setAutoNVal').textContent=String(state.scan.autoN);
 });
 /* --- 发射 --- */
-$('#setVocBtn').addEventListener('click',()=>{
-  if(typeof Android==='undefined')return toast('当前不在 App 内');
-  goTx(); txLoadVoc();
-});
-$('#setMicBtn').addEventListener('click',()=>{
-  if(typeof Android==='undefined')return toast('当前不在 App 内');
-  try{ Android.requestMicPermission(); }catch(e){}
-  setTimeout(()=>{ txMicSync(); renderSet(); },700);
-});
-/* 「主站与身份」现在就在下面那张卡片里，所以按钮改成「展开并滚过去」；
-   「发射可用性」那行仍然跳到对讲页（那里才看得到横幅和日志）。 */
-$('#setTxBtn').addEventListener('click',()=>{
-  txFoldSet(true);
-  const f=$('#txFold');
-  if(f)setTimeout(()=>{try{f.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}},60);
-});
 $('#setTxAvailBtn').addEventListener('click',()=>goTx());
 /* --- 数据 --- */
 $('#setTgRefresh').addEventListener('click',async()=>{
@@ -27824,7 +28044,11 @@ $('#setReset').addEventListener('click',()=>{
 
 $('#btnPlay').addEventListener('click',()=>setPlay(!state.audioOn));
 $('#vol').addEventListener('input',e=>applyVolume(e.target.value));
-$('#viewTabs').addEventListener('click',e=>{ const b=e.target.closest('button[data-view]'); if(b)setView(b.dataset.view); });
+$('#viewTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-view]'); if(!b)return;
+  if(b.dataset.view==='settings'&&state.view==='settings'&&setCurSub){ setSub(null); return; }
+  setView(b.dataset.view);
+});
 $('#tabTabs').addEventListener('click',e=>{ const b=e.target.closest('button[data-tab]'); if(b){ state.tab=b.dataset.tab; renderTab(); } });
 /* 频谱页签里切视图（音频频谱 / DeepCW 输入）：只换画布，不重开抽头 */
 $('#tabTools').addEventListener('click',e=>{
@@ -28523,8 +28747,9 @@ state.qsoNotes=store.get('qsoNotes',{})||{};         /* id -> note */
    规则：CHANGELOG 里有当前版本的内容 + 上次看到的版本 ≠ 当前版本 → 弹一次。
    每次发版：① APP_VERSION 改成新版号 ② CHANGELOG 加一条新版内容。
    看过之后存 changelog_seen=当前版本，同版本不再弹。 */
-const APP_VERSION='2.10.48';
+const APP_VERSION='2.10.49';
 const CHANGELOG={
+'2.10.49':['设置页重构为二级菜单：首页 4 组 9 入口一屏全览，支持关键词搜索与实时状态摘要','去重整合：移除重复的声码器/麦克风入口，音频与 PTT 归并，APRS/CQ 与诊断日志独立归位','长篇说明收纳进可折叠帮助条，修复移动端设置项对齐与 AURA 状态徽标样式'],
 '2.10.48':['移植 OpenRF APRS：位置报告/六位网格/自动更新/精度显示','移植 OpenRF CQ：通用呼叫/发送/停止','语音服务器状态显示'],
 '2.10.47':['移植 OpenRF QSO 通联：确认/备注/搜索/方向标记','移植 OpenRF 证书申请：有效期显示/身份状态/重新申请'],
 '2.10.46':['通联记录增强：搜索/手动记录/发射记录/确认标记','AURA 证书状态卡片（凭据/会话/设备/频道一键刷新）','README 更新：新增通联、证书、AURA 自动扫描等章节'],
